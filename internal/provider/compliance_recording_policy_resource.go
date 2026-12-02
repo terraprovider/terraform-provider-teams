@@ -221,12 +221,14 @@ func (r *complianceRecordingPolicyResource) Read(ctx context.Context, req resour
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -472,4 +474,11 @@ func (r *complianceRecordingPolicyResource) reconcileState(cfg, read *compliance
 	read.Enabled = reconcile.KeepBool(cfg.Enabled, read.Enabled)
 	read.RecordReroutedCalls = reconcile.KeepBool(cfg.RecordReroutedCalls, read.RecordReroutedCalls)
 	read.WarnUserOnRemoval = reconcile.KeepBool(cfg.WarnUserOnRemoval, read.WarnUserOnRemoval)
+}
+
+func (r *complianceRecordingPolicyResource) reconcileRead(prior, read *complianceRecordingPolicyModel) {
+	read.ComplianceRecordingApplications = reconcile.KeepStrFold(prior.ComplianceRecordingApplications, read.ComplianceRecordingApplications)
+	read.CustomBanner = reconcile.KeepStrFold(prior.CustomBanner, read.CustomBanner)
+	read.CustomPromptsPackageId = reconcile.KeepStrFold(prior.CustomPromptsPackageId, read.CustomPromptsPackageId)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }

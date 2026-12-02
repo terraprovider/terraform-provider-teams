@@ -191,12 +191,14 @@ func (r *feedbackPolicyResource) Read(ctx context.Context, req resource.ReadRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -407,4 +409,9 @@ func (r *feedbackPolicyResource) reconcileState(cfg, read *feedbackPolicyModel) 
 	read.EnableFeatureSuggestions = reconcile.KeepBool(cfg.EnableFeatureSuggestions, read.EnableFeatureSuggestions)
 	read.ReceiveSurveysMode = reconcile.KeepStr(cfg.ReceiveSurveysMode, read.ReceiveSurveysMode)
 	read.UserInitiatedMode = reconcile.KeepStr(cfg.UserInitiatedMode, read.UserInitiatedMode)
+}
+
+func (r *feedbackPolicyResource) reconcileRead(prior, read *feedbackPolicyModel) {
+	read.ReceiveSurveysMode = reconcile.KeepStrFold(prior.ReceiveSurveysMode, read.ReceiveSurveysMode)
+	read.UserInitiatedMode = reconcile.KeepStrFold(prior.UserInitiatedMode, read.UserInitiatedMode)
 }

@@ -160,12 +160,14 @@ func (r *networkRoamingPolicyResource) Read(ctx context.Context, req resource.Re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -335,4 +337,8 @@ func (r *networkRoamingPolicyResource) reconcileState(cfg, read *networkRoamingP
 	read.AllowIPVideo = reconcile.KeepBool(cfg.AllowIPVideo, read.AllowIPVideo)
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.MediaBitRateKb = reconcile.KeepInt64(cfg.MediaBitRateKb, read.MediaBitRateKb)
+}
+
+func (r *networkRoamingPolicyResource) reconcileRead(prior, read *networkRoamingPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }

@@ -184,12 +184,14 @@ func (r *onlineVoiceRouteResource) Read(ctx context.Context, req resource.ReadRe
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -386,4 +388,13 @@ func (r *onlineVoiceRouteResource) reconcileState(cfg, read *onlineVoiceRouteMod
 	read.OnlinePstnGatewayList = reconcile.KeepStr(cfg.OnlinePstnGatewayList, read.OnlinePstnGatewayList)
 	read.OnlinePstnUsages = reconcile.KeepStr(cfg.OnlinePstnUsages, read.OnlinePstnUsages)
 	read.Priority = reconcile.KeepInt64(cfg.Priority, read.Priority)
+}
+
+func (r *onlineVoiceRouteResource) reconcileRead(prior, read *onlineVoiceRouteModel) {
+	read.BridgeSourcePhoneNumber = reconcile.KeepStrFold(prior.BridgeSourcePhoneNumber, read.BridgeSourcePhoneNumber)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
+	read.NumberPattern = reconcile.KeepStrFold(prior.NumberPattern, read.NumberPattern)
+	read.OnlinePstnGatewayList = reconcile.KeepStrFold(prior.OnlinePstnGatewayList, read.OnlinePstnGatewayList)
+	read.OnlinePstnUsages = reconcile.KeepStrFold(prior.OnlinePstnUsages, read.OnlinePstnUsages)
 }

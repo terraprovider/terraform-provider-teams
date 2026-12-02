@@ -189,12 +189,14 @@ func (r *roomVideoTeleConferencingPolicyResource) Read(ctx context.Context, req 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -393,4 +395,13 @@ func (r *roomVideoTeleConferencingPolicyResource) reconcileState(cfg, read *room
 	read.PlaceInternalCalls = reconcile.KeepStr(cfg.PlaceInternalCalls, read.PlaceInternalCalls)
 	read.ReceiveExternalCalls = reconcile.KeepStr(cfg.ReceiveExternalCalls, read.ReceiveExternalCalls)
 	read.ReceiveInternalCalls = reconcile.KeepStr(cfg.ReceiveInternalCalls, read.ReceiveInternalCalls)
+}
+
+func (r *roomVideoTeleConferencingPolicyResource) reconcileRead(prior, read *roomVideoTeleConferencingPolicyModel) {
+	read.AreaCode = reconcile.KeepStrFold(prior.AreaCode, read.AreaCode)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.PlaceExternalCalls = reconcile.KeepStrFold(prior.PlaceExternalCalls, read.PlaceExternalCalls)
+	read.PlaceInternalCalls = reconcile.KeepStrFold(prior.PlaceInternalCalls, read.PlaceInternalCalls)
+	read.ReceiveExternalCalls = reconcile.KeepStrFold(prior.ReceiveExternalCalls, read.ReceiveExternalCalls)
+	read.ReceiveInternalCalls = reconcile.KeepStrFold(prior.ReceiveInternalCalls, read.ReceiveInternalCalls)
 }

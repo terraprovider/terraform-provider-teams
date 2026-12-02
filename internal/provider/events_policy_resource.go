@@ -335,12 +335,14 @@ func (r *eventsPolicyResource) Read(ctx context.Context, req resource.ReadReques
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -708,4 +710,30 @@ func (r *eventsPolicyResource) reconcileState(cfg, read *eventsPolicyModel) {
 	read.TranscriptionForTownhall = reconcile.KeepStr(cfg.TranscriptionForTownhall, read.TranscriptionForTownhall)
 	read.TranscriptionForWebinar = reconcile.KeepStr(cfg.TranscriptionForWebinar, read.TranscriptionForWebinar)
 	read.UseMicrosoftECDN = reconcile.KeepBool(cfg.UseMicrosoftECDN, read.UseMicrosoftECDN)
+}
+
+func (r *eventsPolicyResource) reconcileRead(prior, read *eventsPolicyModel) {
+	read.AllowEmailEditing = reconcile.KeepStrFold(prior.AllowEmailEditing, read.AllowEmailEditing)
+	read.AllowEngagementReport = reconcile.KeepStrFold(prior.AllowEngagementReport, read.AllowEngagementReport)
+	read.AllowTownhalls = reconcile.KeepStrFold(prior.AllowTownhalls, read.AllowTownhalls)
+	read.AllowWebinars = reconcile.KeepStrFold(prior.AllowWebinars, read.AllowWebinars)
+	read.AllowedQuestionTypesInRegistrationForm = reconcile.KeepStrFold(prior.AllowedQuestionTypesInRegistrationForm, read.AllowedQuestionTypesInRegistrationForm)
+	read.AllowedTownhallTypesForRecordingPublish = reconcile.KeepStrFold(prior.AllowedTownhallTypesForRecordingPublish, read.AllowedTownhallTypesForRecordingPublish)
+	read.AllowedWebinarTypesForRecordingPublish = reconcile.KeepStrFold(prior.AllowedWebinarTypesForRecordingPublish, read.AllowedWebinarTypesForRecordingPublish)
+	read.BackroomChat = reconcile.KeepStrFold(prior.BackroomChat, read.BackroomChat)
+	read.BroadcastPremiumApps = reconcile.KeepStrFold(prior.BroadcastPremiumApps, read.BroadcastPremiumApps)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.EventAccessType = reconcile.KeepStrFold(prior.EventAccessType, read.EventAccessType)
+	read.ExternalPresenterJoinVerification = reconcile.KeepStrFold(prior.ExternalPresenterJoinVerification, read.ExternalPresenterJoinVerification)
+	read.HighBitrateForTownhall = reconcile.KeepStrFold(prior.HighBitrateForTownhall, read.HighBitrateForTownhall)
+	read.ImmersiveEvents = reconcile.KeepStrFold(prior.ImmersiveEvents, read.ImmersiveEvents)
+	read.InfoShownInReportMode = reconcile.KeepStrFold(prior.InfoShownInReportMode, read.InfoShownInReportMode)
+	read.RecordingForTownhall = reconcile.KeepStrFold(prior.RecordingForTownhall, read.RecordingForTownhall)
+	read.RecordingForWebinar = reconcile.KeepStrFold(prior.RecordingForWebinar, read.RecordingForWebinar)
+	read.Registration = reconcile.KeepStrFold(prior.Registration, read.Registration)
+	read.TownhallChatExperience = reconcile.KeepStrFold(prior.TownhallChatExperience, read.TownhallChatExperience)
+	read.TownhallEventAttendeeAccess = reconcile.KeepStrFold(prior.TownhallEventAttendeeAccess, read.TownhallEventAttendeeAccess)
+	read.TownhallMaxResolution = reconcile.KeepStrFold(prior.TownhallMaxResolution, read.TownhallMaxResolution)
+	read.TranscriptionForTownhall = reconcile.KeepStrFold(prior.TranscriptionForTownhall, read.TranscriptionForTownhall)
+	read.TranscriptionForWebinar = reconcile.KeepStrFold(prior.TranscriptionForWebinar, read.TranscriptionForWebinar)
 }

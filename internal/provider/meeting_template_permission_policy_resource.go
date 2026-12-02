@@ -152,12 +152,14 @@ func (r *meetingTemplatePermissionPolicyResource) Read(ctx context.Context, req 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -314,4 +316,10 @@ func (r *meetingTemplatePermissionPolicyResource) reconcileState(cfg, read *meet
 	read.DefaultMeetingTemplateId = reconcile.KeepStr(cfg.DefaultMeetingTemplateId, read.DefaultMeetingTemplateId)
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.HiddenMeetingTemplates = reconcile.KeepStr(cfg.HiddenMeetingTemplates, read.HiddenMeetingTemplates)
+}
+
+func (r *meetingTemplatePermissionPolicyResource) reconcileRead(prior, read *meetingTemplatePermissionPolicyModel) {
+	read.DefaultMeetingTemplateId = reconcile.KeepStrFold(prior.DefaultMeetingTemplateId, read.DefaultMeetingTemplateId)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.HiddenMeetingTemplates = reconcile.KeepStrFold(prior.HiddenMeetingTemplates, read.HiddenMeetingTemplates)
 }

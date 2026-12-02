@@ -116,12 +116,14 @@ func (r *tenantBlockedCallingNumbersResource) Read(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -279,4 +281,10 @@ func (r *tenantBlockedCallingNumbersResource) reconcileState(cfg, read *tenantBl
 	read.InboundBlockedNumberPatterns = reconcile.KeepStr(cfg.InboundBlockedNumberPatterns, read.InboundBlockedNumberPatterns)
 	read.InboundExemptNumberPatterns = reconcile.KeepStr(cfg.InboundExemptNumberPatterns, read.InboundExemptNumberPatterns)
 	read.Name = reconcile.KeepStr(cfg.Name, read.Name)
+}
+
+func (r *tenantBlockedCallingNumbersResource) reconcileRead(prior, read *tenantBlockedCallingNumbersModel) {
+	read.InboundBlockedNumberPatterns = reconcile.KeepStrFold(prior.InboundBlockedNumberPatterns, read.InboundBlockedNumberPatterns)
+	read.InboundExemptNumberPatterns = reconcile.KeepStrFold(prior.InboundExemptNumberPatterns, read.InboundExemptNumberPatterns)
+	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
 }

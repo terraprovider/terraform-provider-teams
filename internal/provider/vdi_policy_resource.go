@@ -159,12 +159,14 @@ func (r *vdiPolicyResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -334,4 +336,8 @@ func (r *vdiPolicyResource) reconcileState(cfg, read *vdiPolicyModel) {
 	read.DisableAudioVideoInCallsAndMeetings = reconcile.KeepBool(cfg.DisableAudioVideoInCallsAndMeetings, read.DisableAudioVideoInCallsAndMeetings)
 	read.DisableCallsAndMeetings = reconcile.KeepBool(cfg.DisableCallsAndMeetings, read.DisableCallsAndMeetings)
 	read.VDI2Optimization = reconcile.KeepStr(cfg.VDI2Optimization, read.VDI2Optimization)
+}
+
+func (r *vdiPolicyResource) reconcileRead(prior, read *vdiPolicyModel) {
+	read.VDI2Optimization = reconcile.KeepStrFold(prior.VDI2Optimization, read.VDI2Optimization)
 }

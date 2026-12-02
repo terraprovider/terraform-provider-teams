@@ -207,12 +207,14 @@ func (r *meetingBrandingPolicyResource) Read(ctx context.Context, req resource.R
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -444,4 +446,11 @@ func (r *meetingBrandingPolicyResource) reconcileState(cfg, read *meetingBrandin
 	read.MeetingBrandingThemes = reconcile.KeepStr(cfg.MeetingBrandingThemes, read.MeetingBrandingThemes)
 	read.NdiAssuranceSlateImages = reconcile.KeepStr(cfg.NdiAssuranceSlateImages, read.NdiAssuranceSlateImages)
 	read.RequireBackgroundEffect = reconcile.KeepBool(cfg.RequireBackgroundEffect, read.RequireBackgroundEffect)
+}
+
+func (r *meetingBrandingPolicyResource) reconcileRead(prior, read *meetingBrandingPolicyModel) {
+	read.DefaultTheme = reconcile.KeepStrFold(prior.DefaultTheme, read.DefaultTheme)
+	read.MeetingBackgroundImages = reconcile.KeepStrFold(prior.MeetingBackgroundImages, read.MeetingBackgroundImages)
+	read.MeetingBrandingThemes = reconcile.KeepStrFold(prior.MeetingBrandingThemes, read.MeetingBrandingThemes)
+	read.NdiAssuranceSlateImages = reconcile.KeepStrFold(prior.NdiAssuranceSlateImages, read.NdiAssuranceSlateImages)
 }

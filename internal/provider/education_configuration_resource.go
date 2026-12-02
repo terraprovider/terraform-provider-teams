@@ -106,12 +106,14 @@ func (r *educationConfigurationResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -251,4 +253,10 @@ func (r *educationConfigurationResource) reconcileState(cfg, read *educationConf
 	read.EduGenerativeAIEnhancements = reconcile.KeepStr(cfg.EduGenerativeAIEnhancements, read.EduGenerativeAIEnhancements)
 	read.ParentGuardianPreferredContactMethod = reconcile.KeepStr(cfg.ParentGuardianPreferredContactMethod, read.ParentGuardianPreferredContactMethod)
 	read.UpdateParentInformation = reconcile.KeepStr(cfg.UpdateParentInformation, read.UpdateParentInformation)
+}
+
+func (r *educationConfigurationResource) reconcileRead(prior, read *educationConfigurationModel) {
+	read.EduGenerativeAIEnhancements = reconcile.KeepStrFold(prior.EduGenerativeAIEnhancements, read.EduGenerativeAIEnhancements)
+	read.ParentGuardianPreferredContactMethod = reconcile.KeepStrFold(prior.ParentGuardianPreferredContactMethod, read.ParentGuardianPreferredContactMethod)
+	read.UpdateParentInformation = reconcile.KeepStrFold(prior.UpdateParentInformation, read.UpdateParentInformation)
 }

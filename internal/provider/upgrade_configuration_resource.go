@@ -111,12 +111,14 @@ func (r *upgradeConfigurationResource) Read(ctx context.Context, req resource.Re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -270,4 +272,8 @@ func (r *upgradeConfigurationResource) reconcileState(cfg, read *upgradeConfigur
 	read.BlockLegacyAuthorization = reconcile.KeepBool(cfg.BlockLegacyAuthorization, read.BlockLegacyAuthorization)
 	read.DownloadTeams = reconcile.KeepBool(cfg.DownloadTeams, read.DownloadTeams)
 	read.SfBMeetingJoinUx = reconcile.KeepStr(cfg.SfBMeetingJoinUx, read.SfBMeetingJoinUx)
+}
+
+func (r *upgradeConfigurationResource) reconcileRead(prior, read *upgradeConfigurationModel) {
+	read.SfBMeetingJoinUx = reconcile.KeepStrFold(prior.SfBMeetingJoinUx, read.SfBMeetingJoinUx)
 }

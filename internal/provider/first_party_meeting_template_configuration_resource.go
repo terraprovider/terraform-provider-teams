@@ -103,12 +103,14 @@ func (r *firstPartyMeetingTemplateConfigurationResource) Read(ctx context.Contex
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -240,4 +242,9 @@ func readFirstPartyMeetingTemplateConfiguration(ctx context.Context, obj map[str
 func (r *firstPartyMeetingTemplateConfigurationResource) reconcileState(cfg, read *firstPartyMeetingTemplateConfigurationModel) {
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.TeamsMeetingTemplates = reconcile.KeepStr(cfg.TeamsMeetingTemplates, read.TeamsMeetingTemplates)
+}
+
+func (r *firstPartyMeetingTemplateConfigurationResource) reconcileRead(prior, read *firstPartyMeetingTemplateConfigurationModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.TeamsMeetingTemplates = reconcile.KeepStrFold(prior.TeamsMeetingTemplates, read.TeamsMeetingTemplates)
 }

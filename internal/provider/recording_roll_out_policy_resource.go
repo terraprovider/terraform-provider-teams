@@ -134,12 +134,14 @@ func (r *recordingRollOutPolicyResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -277,4 +279,8 @@ func readRecordingRollOutPolicy(ctx context.Context, obj map[string]any, m *reco
 
 func (r *recordingRollOutPolicyResource) reconcileState(cfg, read *recordingRollOutPolicyModel) {
 	read.MeetingRecordingOwnership = reconcile.KeepStr(cfg.MeetingRecordingOwnership, read.MeetingRecordingOwnership)
+}
+
+func (r *recordingRollOutPolicyResource) reconcileRead(prior, read *recordingRollOutPolicyModel) {
+	read.MeetingRecordingOwnership = reconcile.KeepStrFold(prior.MeetingRecordingOwnership, read.MeetingRecordingOwnership)
 }

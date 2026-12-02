@@ -152,12 +152,14 @@ func (r *sharedCallingRoutingPolicyResource) Read(ctx context.Context, req resou
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -314,4 +316,10 @@ func (r *sharedCallingRoutingPolicyResource) reconcileState(cfg, read *sharedCal
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.EmergencyNumbers = reconcile.KeepStr(cfg.EmergencyNumbers, read.EmergencyNumbers)
 	read.ResourceAccount = reconcile.KeepStr(cfg.ResourceAccount, read.ResourceAccount)
+}
+
+func (r *sharedCallingRoutingPolicyResource) reconcileRead(prior, read *sharedCallingRoutingPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.EmergencyNumbers = reconcile.KeepStrFold(prior.EmergencyNumbers, read.EmergencyNumbers)
+	read.ResourceAccount = reconcile.KeepStrFold(prior.ResourceAccount, read.ResourceAccount)
 }

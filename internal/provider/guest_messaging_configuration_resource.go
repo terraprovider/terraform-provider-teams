@@ -155,12 +155,14 @@ func (r *guestMessagingConfigurationResource) Read(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -410,4 +412,8 @@ func (r *guestMessagingConfigurationResource) reconcileState(cfg, read *guestMes
 	read.AllowUserDeleteMessage = reconcile.KeepBool(cfg.AllowUserDeleteMessage, read.AllowUserDeleteMessage)
 	read.AllowUserEditMessage = reconcile.KeepBool(cfg.AllowUserEditMessage, read.AllowUserEditMessage)
 	read.GiphyRatingType = reconcile.KeepStr(cfg.GiphyRatingType, read.GiphyRatingType)
+}
+
+func (r *guestMessagingConfigurationResource) reconcileRead(prior, read *guestMessagingConfigurationModel) {
+	read.GiphyRatingType = reconcile.KeepStrFold(prior.GiphyRatingType, read.GiphyRatingType)
 }

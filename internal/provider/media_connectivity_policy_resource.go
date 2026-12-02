@@ -136,12 +136,14 @@ func (r *mediaConnectivityPolicyResource) Read(ctx context.Context, req resource
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -279,4 +281,8 @@ func readMediaConnectivityPolicy(ctx context.Context, obj map[string]any, m *med
 
 func (r *mediaConnectivityPolicyResource) reconcileState(cfg, read *mediaConnectivityPolicyModel) {
 	read.DirectConnection = reconcile.KeepStr(cfg.DirectConnection, read.DirectConnection)
+}
+
+func (r *mediaConnectivityPolicyResource) reconcileRead(prior, read *mediaConnectivityPolicyModel) {
+	read.DirectConnection = reconcile.KeepStrFold(prior.DirectConnection, read.DirectConnection)
 }

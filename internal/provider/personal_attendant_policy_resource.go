@@ -192,12 +192,14 @@ func (r *personalAttendantPolicyResource) Read(ctx context.Context, req resource
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -398,4 +400,15 @@ func (r *personalAttendantPolicyResource) reconcileState(cfg, read *personalAtte
 	read.InboundInternalCalls = reconcile.KeepStr(cfg.InboundInternalCalls, read.InboundInternalCalls)
 	read.InboundPSTNCalls = reconcile.KeepStr(cfg.InboundPSTNCalls, read.InboundPSTNCalls)
 	read.PersonalAttendant = reconcile.KeepStr(cfg.PersonalAttendant, read.PersonalAttendant)
+}
+
+func (r *personalAttendantPolicyResource) reconcileRead(prior, read *personalAttendantPolicyModel) {
+	read.AutomaticRecording = reconcile.KeepStrFold(prior.AutomaticRecording, read.AutomaticRecording)
+	read.AutomaticTranscription = reconcile.KeepStrFold(prior.AutomaticTranscription, read.AutomaticTranscription)
+	read.CalendarBookings = reconcile.KeepStrFold(prior.CalendarBookings, read.CalendarBookings)
+	read.CallScreening = reconcile.KeepStrFold(prior.CallScreening, read.CallScreening)
+	read.InboundFederatedCalls = reconcile.KeepStrFold(prior.InboundFederatedCalls, read.InboundFederatedCalls)
+	read.InboundInternalCalls = reconcile.KeepStrFold(prior.InboundInternalCalls, read.InboundInternalCalls)
+	read.InboundPSTNCalls = reconcile.KeepStrFold(prior.InboundPSTNCalls, read.InboundPSTNCalls)
+	read.PersonalAttendant = reconcile.KeepStrFold(prior.PersonalAttendant, read.PersonalAttendant)
 }

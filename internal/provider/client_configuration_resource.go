@@ -203,12 +203,14 @@ func (r *clientConfigurationResource) Read(ctx context.Context, req resource.Rea
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -565,4 +567,11 @@ func (r *clientConfigurationResource) reconcileState(cfg, read *clientConfigurat
 	read.ResourceAccountContentAccess = reconcile.KeepStr(cfg.ResourceAccountContentAccess, read.ResourceAccountContentAccess)
 	read.RestrictedSenderList = reconcile.KeepStr(cfg.RestrictedSenderList, read.RestrictedSenderList)
 	read.UseUnifiedDomain = reconcile.KeepStr(cfg.UseUnifiedDomain, read.UseUnifiedDomain)
+}
+
+func (r *clientConfigurationResource) reconcileRead(prior, read *clientConfigurationModel) {
+	read.ContentPin = reconcile.KeepStrFold(prior.ContentPin, read.ContentPin)
+	read.ResourceAccountContentAccess = reconcile.KeepStrFold(prior.ResourceAccountContentAccess, read.ResourceAccountContentAccess)
+	read.RestrictedSenderList = reconcile.KeepStrFold(prior.RestrictedSenderList, read.RestrictedSenderList)
+	read.UseUnifiedDomain = reconcile.KeepStrFold(prior.UseUnifiedDomain, read.UseUnifiedDomain)
 }

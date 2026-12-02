@@ -106,12 +106,14 @@ func (r *externalAccessConfigurationResource) Read(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -249,4 +251,8 @@ func readExternalAccessConfiguration(ctx context.Context, obj map[string]any, m 
 func (r *externalAccessConfigurationResource) reconcileState(cfg, read *externalAccessConfigurationModel) {
 	read.BlockExternalUserAccess = reconcile.KeepBool(cfg.BlockExternalUserAccess, read.BlockExternalUserAccess)
 	read.BlockedUsers = reconcile.KeepStr(cfg.BlockedUsers, read.BlockedUsers)
+}
+
+func (r *externalAccessConfigurationResource) reconcileRead(prior, read *externalAccessConfigurationModel) {
+	read.BlockedUsers = reconcile.KeepStrFold(prior.BlockedUsers, read.BlockedUsers)
 }

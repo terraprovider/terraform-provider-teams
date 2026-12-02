@@ -184,12 +184,14 @@ func (r *shiftsPolicyResource) Read(ctx context.Context, req resource.ReadReques
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -386,4 +388,11 @@ func (r *shiftsPolicyResource) reconcileState(cfg, read *shiftsPolicyModel) {
 	read.ShiftNoticeFrequency = reconcile.KeepStr(cfg.ShiftNoticeFrequency, read.ShiftNoticeFrequency)
 	read.ShiftNoticeMessageCustom = reconcile.KeepStr(cfg.ShiftNoticeMessageCustom, read.ShiftNoticeMessageCustom)
 	read.ShiftNoticeMessageType = reconcile.KeepStr(cfg.ShiftNoticeMessageType, read.ShiftNoticeMessageType)
+}
+
+func (r *shiftsPolicyResource) reconcileRead(prior, read *shiftsPolicyModel) {
+	read.AccessType = reconcile.KeepStrFold(prior.AccessType, read.AccessType)
+	read.ShiftNoticeFrequency = reconcile.KeepStrFold(prior.ShiftNoticeFrequency, read.ShiftNoticeFrequency)
+	read.ShiftNoticeMessageCustom = reconcile.KeepStrFold(prior.ShiftNoticeMessageCustom, read.ShiftNoticeMessageCustom)
+	read.ShiftNoticeMessageType = reconcile.KeepStrFold(prior.ShiftNoticeMessageType, read.ShiftNoticeMessageType)
 }

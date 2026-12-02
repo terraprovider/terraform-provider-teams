@@ -106,12 +106,14 @@ func (r *onlineVoicemailValidationConfigurationResource) Read(ctx context.Contex
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -249,4 +251,8 @@ func readOnlineVoicemailValidationConfiguration(ctx context.Context, obj map[str
 func (r *onlineVoicemailValidationConfigurationResource) reconcileState(cfg, read *onlineVoicemailValidationConfigurationModel) {
 	read.AudioFileValidationEnabled = reconcile.KeepBool(cfg.AudioFileValidationEnabled, read.AudioFileValidationEnabled)
 	read.AudioFileValidationUri = reconcile.KeepStr(cfg.AudioFileValidationUri, read.AudioFileValidationUri)
+}
+
+func (r *onlineVoicemailValidationConfigurationResource) reconcileRead(prior, read *onlineVoicemailValidationConfigurationModel) {
+	read.AudioFileValidationUri = reconcile.KeepStrFold(prior.AudioFileValidationUri, read.AudioFileValidationUri)
 }

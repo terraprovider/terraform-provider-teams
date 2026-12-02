@@ -191,12 +191,14 @@ func (r *callingLineIdentityResource) Read(ctx context.Context, req resource.Rea
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -402,4 +404,12 @@ func (r *callingLineIdentityResource) reconcileState(cfg, read *callingLineIdent
 	read.EnableUserOverride = reconcile.KeepBool(cfg.EnableUserOverride, read.EnableUserOverride)
 	read.ResourceAccount = reconcile.KeepStr(cfg.ResourceAccount, read.ResourceAccount)
 	read.ServiceNumber = reconcile.KeepStr(cfg.ServiceNumber, read.ServiceNumber)
+}
+
+func (r *callingLineIdentityResource) reconcileRead(prior, read *callingLineIdentityModel) {
+	read.CallingIDSubstitute = reconcile.KeepStrFold(prior.CallingIDSubstitute, read.CallingIDSubstitute)
+	read.CompanyName = reconcile.KeepStrFold(prior.CompanyName, read.CompanyName)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.ResourceAccount = reconcile.KeepStrFold(prior.ResourceAccount, read.ResourceAccount)
+	read.ServiceNumber = reconcile.KeepStrFold(prior.ServiceNumber, read.ServiceNumber)
 }

@@ -158,12 +158,14 @@ func (r *filesPolicyResource) Read(ctx context.Context, req resource.ReadRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -328,4 +330,11 @@ func (r *filesPolicyResource) reconcileState(cfg, read *filesPolicyModel) {
 	read.FileSharingInChatswithExternalUsers = reconcile.KeepStr(cfg.FileSharingInChatswithExternalUsers, read.FileSharingInChatswithExternalUsers)
 	read.NativeFileEntryPoints = reconcile.KeepStr(cfg.NativeFileEntryPoints, read.NativeFileEntryPoints)
 	read.SPChannelFilesTab = reconcile.KeepStr(cfg.SPChannelFilesTab, read.SPChannelFilesTab)
+}
+
+func (r *filesPolicyResource) reconcileRead(prior, read *filesPolicyModel) {
+	read.DefaultFileUploadAppId = reconcile.KeepStrFold(prior.DefaultFileUploadAppId, read.DefaultFileUploadAppId)
+	read.FileSharingInChatswithExternalUsers = reconcile.KeepStrFold(prior.FileSharingInChatswithExternalUsers, read.FileSharingInChatswithExternalUsers)
+	read.NativeFileEntryPoints = reconcile.KeepStrFold(prior.NativeFileEntryPoints, read.NativeFileEntryPoints)
+	read.SPChannelFilesTab = reconcile.KeepStrFold(prior.SPChannelFilesTab, read.SPChannelFilesTab)
 }

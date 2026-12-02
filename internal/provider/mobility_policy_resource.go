@@ -166,12 +166,14 @@ func (r *mobilityPolicyResource) Read(ctx context.Context, req resource.ReadRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -345,4 +347,12 @@ func (r *mobilityPolicyResource) reconcileState(cfg, read *mobilityPolicyModel) 
 	read.IPVideoMobileMode = reconcile.KeepStr(cfg.IPVideoMobileMode, read.IPVideoMobileMode)
 	read.LinksInTeams = reconcile.KeepStr(cfg.LinksInTeams, read.LinksInTeams)
 	read.MobileDialerPreference = reconcile.KeepStr(cfg.MobileDialerPreference, read.MobileDialerPreference)
+}
+
+func (r *mobilityPolicyResource) reconcileRead(prior, read *mobilityPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.IPAudioMobileMode = reconcile.KeepStrFold(prior.IPAudioMobileMode, read.IPAudioMobileMode)
+	read.IPVideoMobileMode = reconcile.KeepStrFold(prior.IPVideoMobileMode, read.IPVideoMobileMode)
+	read.LinksInTeams = reconcile.KeepStrFold(prior.LinksInTeams, read.LinksInTeams)
+	read.MobileDialerPreference = reconcile.KeepStrFold(prior.MobileDialerPreference, read.MobileDialerPreference)
 }

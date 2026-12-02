@@ -508,12 +508,14 @@ func (r *callingPolicyResource) Read(ctx context.Context, req resource.ReadReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -1112,4 +1114,29 @@ func (r *callingPolicyResource) reconcileState(cfg, read *callingPolicyModel) {
 	read.SpamFilteringEnabledType = reconcile.KeepStr(cfg.SpamFilteringEnabledType, read.SpamFilteringEnabledType)
 	read.VoicePhishingDetection = reconcile.KeepStr(cfg.VoicePhishingDetection, read.VoicePhishingDetection)
 	read.VoiceSimulationInInterpreter = reconcile.KeepStr(cfg.VoiceSimulationInInterpreter, read.VoiceSimulationInInterpreter)
+}
+
+func (r *callingPolicyResource) reconcileRead(prior, read *callingPolicyModel) {
+	read.AIInterpreter = reconcile.KeepStrFold(prior.AIInterpreter, read.AIInterpreter)
+	read.AllowCallRedirect = reconcile.KeepStrFold(prior.AllowCallRedirect, read.AllowCallRedirect)
+	read.AllowVoicemail = reconcile.KeepStrFold(prior.AllowVoicemail, read.AllowVoicemail)
+	read.AutoAnswerEnabledType = reconcile.KeepStrFold(prior.AutoAnswerEnabledType, read.AutoAnswerEnabledType)
+	read.BusyOnBusyEnabledType = reconcile.KeepStrFold(prior.BusyOnBusyEnabledType, read.BusyOnBusyEnabledType)
+	read.Copilot = reconcile.KeepStrFold(prior.Copilot, read.Copilot)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.ExplicitRecordingConsent = reconcile.KeepStrFold(prior.ExplicitRecordingConsent, read.ExplicitRecordingConsent)
+	read.InboundFederatedCallRoutingTreatment = reconcile.KeepStrFold(prior.InboundFederatedCallRoutingTreatment, read.InboundFederatedCallRoutingTreatment)
+	read.InboundPstnCallRoutingTreatment = reconcile.KeepStrFold(prior.InboundPstnCallRoutingTreatment, read.InboundPstnCallRoutingTreatment)
+	read.LiveCaptionsEnabledTypeForCalling = reconcile.KeepStrFold(prior.LiveCaptionsEnabledTypeForCalling, read.LiveCaptionsEnabledTypeForCalling)
+	read.MusicOnHoldEnabledType = reconcile.KeepStrFold(prior.MusicOnHoldEnabledType, read.MusicOnHoldEnabledType)
+	read.PopoutAppPathForIncomingPstnCalls = reconcile.KeepStrFold(prior.PopoutAppPathForIncomingPstnCalls, read.PopoutAppPathForIncomingPstnCalls)
+	read.PopoutForIncomingPstnCalls = reconcile.KeepStrFold(prior.PopoutForIncomingPstnCalls, read.PopoutForIncomingPstnCalls)
+	read.PreventComplianceRecording = reconcile.KeepStrFold(prior.PreventComplianceRecording, read.PreventComplianceRecording)
+	read.RealTimeText = reconcile.KeepStrFold(prior.RealTimeText, read.RealTimeText)
+	read.RecordingAndTranscriptionAudioNotification = reconcile.KeepStrFold(prior.RecordingAndTranscriptionAudioNotification, read.RecordingAndTranscriptionAudioNotification)
+	read.RecordingAndTranscriptionCustomMessageIdentifier = reconcile.KeepStrFold(prior.RecordingAndTranscriptionCustomMessageIdentifier, read.RecordingAndTranscriptionCustomMessageIdentifier)
+	read.ReportCall = reconcile.KeepStrFold(prior.ReportCall, read.ReportCall)
+	read.SpamFilteringEnabledType = reconcile.KeepStrFold(prior.SpamFilteringEnabledType, read.SpamFilteringEnabledType)
+	read.VoicePhishingDetection = reconcile.KeepStrFold(prior.VoicePhishingDetection, read.VoicePhishingDetection)
+	read.VoiceSimulationInInterpreter = reconcile.KeepStrFold(prior.VoiceSimulationInInterpreter, read.VoiceSimulationInInterpreter)
 }

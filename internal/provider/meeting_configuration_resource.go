@@ -219,12 +219,14 @@ func (r *meetingConfigurationResource) Read(ctx context.Context, req resource.Re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -609,4 +611,14 @@ func (r *meetingConfigurationResource) reconcileState(cfg, read *meetingConfigur
 	read.LogoURL = reconcile.KeepStr(cfg.LogoURL, read.LogoURL)
 	read.PublishedEntraAuthenticationContexts = reconcile.KeepStr(cfg.PublishedEntraAuthenticationContexts, read.PublishedEntraAuthenticationContexts)
 	read.ReportMeeting = reconcile.KeepStr(cfg.ReportMeeting, read.ReportMeeting)
+}
+
+func (r *meetingConfigurationResource) reconcileRead(prior, read *meetingConfigurationModel) {
+	read.CustomFooterText = reconcile.KeepStrFold(prior.CustomFooterText, read.CustomFooterText)
+	read.FeedbackSurveyForAnonymousUsers = reconcile.KeepStrFold(prior.FeedbackSurveyForAnonymousUsers, read.FeedbackSurveyForAnonymousUsers)
+	read.HelpURL = reconcile.KeepStrFold(prior.HelpURL, read.HelpURL)
+	read.LegalURL = reconcile.KeepStrFold(prior.LegalURL, read.LegalURL)
+	read.LogoURL = reconcile.KeepStrFold(prior.LogoURL, read.LogoURL)
+	read.PublishedEntraAuthenticationContexts = reconcile.KeepStrFold(prior.PublishedEntraAuthenticationContexts, read.PublishedEntraAuthenticationContexts)
+	read.ReportMeeting = reconcile.KeepStrFold(prior.ReportMeeting, read.ReportMeeting)
 }

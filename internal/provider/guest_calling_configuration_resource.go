@@ -101,12 +101,14 @@ func (r *guestCallingConfigurationResource) Read(ctx context.Context, req resour
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -234,4 +236,7 @@ func readGuestCallingConfiguration(ctx context.Context, obj map[string]any, m *g
 
 func (r *guestCallingConfigurationResource) reconcileState(cfg, read *guestCallingConfigurationModel) {
 	read.AllowPrivateCalling = reconcile.KeepBool(cfg.AllowPrivateCalling, read.AllowPrivateCalling)
+}
+
+func (r *guestCallingConfigurationResource) reconcileRead(prior, read *guestCallingConfigurationModel) {
 }

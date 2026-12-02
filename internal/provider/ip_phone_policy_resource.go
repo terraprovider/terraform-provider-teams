@@ -192,12 +192,14 @@ func (r *iPPhonePolicyResource) Read(ctx context.Context, req resource.ReadReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -403,4 +405,12 @@ func (r *iPPhonePolicyResource) reconcileState(cfg, read *iPPhonePolicyModel) {
 	read.HotDeskingIdleTimeoutInMinutes = reconcile.KeepInt64(cfg.HotDeskingIdleTimeoutInMinutes, read.HotDeskingIdleTimeoutInMinutes)
 	read.SearchOnCommonAreaPhoneMode = reconcile.KeepStr(cfg.SearchOnCommonAreaPhoneMode, read.SearchOnCommonAreaPhoneMode)
 	read.SignInMode = reconcile.KeepStr(cfg.SignInMode, read.SignInMode)
+}
+
+func (r *iPPhonePolicyResource) reconcileRead(prior, read *iPPhonePolicyModel) {
+	read.AllowBetterTogether = reconcile.KeepStrFold(prior.AllowBetterTogether, read.AllowBetterTogether)
+	read.AllowHomeScreen = reconcile.KeepStrFold(prior.AllowHomeScreen, read.AllowHomeScreen)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.SearchOnCommonAreaPhoneMode = reconcile.KeepStrFold(prior.SearchOnCommonAreaPhoneMode, read.SearchOnCommonAreaPhoneMode)
+	read.SignInMode = reconcile.KeepStrFold(prior.SignInMode, read.SignInMode)
 }

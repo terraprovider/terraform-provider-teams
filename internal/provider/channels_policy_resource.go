@@ -303,12 +303,14 @@ func (r *channelsPolicyResource) Read(ctx context.Context, req resource.ReadRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -650,4 +652,20 @@ func (r *channelsPolicyResource) reconcileState(cfg, read *channelsPolicyModel) 
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.EnablePrivateTeamDiscovery = reconcile.KeepBool(cfg.EnablePrivateTeamDiscovery, read.EnablePrivateTeamDiscovery)
 	read.ThreadedChannelCreation = reconcile.KeepStr(cfg.ThreadedChannelCreation, read.ThreadedChannelCreation)
+}
+
+func (r *channelsPolicyResource) reconcileRead(prior, read *channelsPolicyModel) {
+	read.AllowCreateChannel = reconcile.KeepStrFold(prior.AllowCreateChannel, read.AllowCreateChannel)
+	read.AllowCreateClassicChannel = reconcile.KeepStrFold(prior.AllowCreateClassicChannel, read.AllowCreateClassicChannel)
+	read.AllowCreatePrivateChannel = reconcile.KeepStrFold(prior.AllowCreatePrivateChannel, read.AllowCreatePrivateChannel)
+	read.AllowCreateSharedChannel = reconcile.KeepStrFold(prior.AllowCreateSharedChannel, read.AllowCreateSharedChannel)
+	read.AllowGuestsFromOutsideTeam = reconcile.KeepStrFold(prior.AllowGuestsFromOutsideTeam, read.AllowGuestsFromOutsideTeam)
+	read.AllowGuestsFromOutsideTeamInPrivateChannel = reconcile.KeepStrFold(prior.AllowGuestsFromOutsideTeamInPrivateChannel, read.AllowGuestsFromOutsideTeamInPrivateChannel)
+	read.AllowSharingPrivateChannelWithTeamInOrg = reconcile.KeepStrFold(prior.AllowSharingPrivateChannelWithTeamInOrg, read.AllowSharingPrivateChannelWithTeamInOrg)
+	read.AllowSharingWithTeamInOrg = reconcile.KeepStrFold(prior.AllowSharingWithTeamInOrg, read.AllowSharingWithTeamInOrg)
+	read.AllowUsersFromOutsideTeam = reconcile.KeepStrFold(prior.AllowUsersFromOutsideTeam, read.AllowUsersFromOutsideTeam)
+	read.AllowUsersFromOutsideTeamInPrivateChannel = reconcile.KeepStrFold(prior.AllowUsersFromOutsideTeamInPrivateChannel, read.AllowUsersFromOutsideTeamInPrivateChannel)
+	read.CreateSharedChannelsByDefault = reconcile.KeepStrFold(prior.CreateSharedChannelsByDefault, read.CreateSharedChannelsByDefault)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.ThreadedChannelCreation = reconcile.KeepStrFold(prior.ThreadedChannelCreation, read.ThreadedChannelCreation)
 }

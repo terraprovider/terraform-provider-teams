@@ -148,12 +148,14 @@ func (r *messagingConfigurationResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -378,4 +380,14 @@ func (r *messagingConfigurationResource) reconcileState(cfg, read *messagingConf
 	read.ReportIncorrectSecurityDetections = reconcile.KeepStr(cfg.ReportIncorrectSecurityDetections, read.ReportIncorrectSecurityDetections)
 	read.Storyline = reconcile.KeepStr(cfg.Storyline, read.Storyline)
 	read.UrlReputationCheck = reconcile.KeepStr(cfg.UrlReputationCheck, read.UrlReputationCheck)
+}
+
+func (r *messagingConfigurationResource) reconcileRead(prior, read *messagingConfigurationModel) {
+	read.Communities = reconcile.KeepStrFold(prior.Communities, read.Communities)
+	read.ContentBasedPhishingCheck = reconcile.KeepStrFold(prior.ContentBasedPhishingCheck, read.ContentBasedPhishingCheck)
+	read.FileTypeCheck = reconcile.KeepStrFold(prior.FileTypeCheck, read.FileTypeCheck)
+	read.MessagingNotes = reconcile.KeepStrFold(prior.MessagingNotes, read.MessagingNotes)
+	read.ReportIncorrectSecurityDetections = reconcile.KeepStrFold(prior.ReportIncorrectSecurityDetections, read.ReportIncorrectSecurityDetections)
+	read.Storyline = reconcile.KeepStrFold(prior.Storyline, read.Storyline)
+	read.UrlReputationCheck = reconcile.KeepStrFold(prior.UrlReputationCheck, read.UrlReputationCheck)
 }

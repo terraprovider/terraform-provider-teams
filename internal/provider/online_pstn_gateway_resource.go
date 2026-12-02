@@ -353,12 +353,14 @@ func (r *onlinePSTNGatewayResource) Read(ctx context.Context, req resource.ReadR
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -771,4 +773,19 @@ func (r *onlinePSTNGatewayResource) reconcileState(cfg, read *onlinePSTNGatewayM
 	read.ProxySbc = reconcile.KeepStr(cfg.ProxySbc, read.ProxySbc)
 	read.SendSipOptions = reconcile.KeepBool(cfg.SendSipOptions, read.SendSipOptions)
 	read.SipSignalingPort = reconcile.KeepInt64(cfg.SipSignalingPort, read.SipSignalingPort)
+}
+
+func (r *onlinePSTNGatewayResource) reconcileRead(prior, read *onlinePSTNGatewayModel) {
+	read.BypassMode = reconcile.KeepStrFold(prior.BypassMode, read.BypassMode)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.FailoverResponseCodes = reconcile.KeepStrFold(prior.FailoverResponseCodes, read.FailoverResponseCodes)
+	read.Fqdn = reconcile.KeepStrFold(prior.Fqdn, read.Fqdn)
+	read.GatewaySiteId = reconcile.KeepStrFold(prior.GatewaySiteId, read.GatewaySiteId)
+	read.IPAddressVersion = reconcile.KeepStrFold(prior.IPAddressVersion, read.IPAddressVersion)
+	read.InboundPstnNumberTranslationRules = reconcile.KeepStrFold(prior.InboundPstnNumberTranslationRules, read.InboundPstnNumberTranslationRules)
+	read.InboundTeamsNumberTranslationRules = reconcile.KeepStrFold(prior.InboundTeamsNumberTranslationRules, read.InboundTeamsNumberTranslationRules)
+	read.MediaRelayRoutingLocationOverride = reconcile.KeepStrFold(prior.MediaRelayRoutingLocationOverride, read.MediaRelayRoutingLocationOverride)
+	read.OutboundPstnNumberTranslationRules = reconcile.KeepStrFold(prior.OutboundPstnNumberTranslationRules, read.OutboundPstnNumberTranslationRules)
+	read.OutboundTeamsNumberTranslationRules = reconcile.KeepStrFold(prior.OutboundTeamsNumberTranslationRules, read.OutboundTeamsNumberTranslationRules)
+	read.ProxySbc = reconcile.KeepStrFold(prior.ProxySbc, read.ProxySbc)
 }

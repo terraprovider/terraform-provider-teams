@@ -99,12 +99,14 @@ func (r *migrationConfigurationResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -232,4 +234,7 @@ func readMigrationConfiguration(ctx context.Context, obj map[string]any, m *migr
 
 func (r *migrationConfigurationResource) reconcileState(cfg, read *migrationConfigurationModel) {
 	read.EnableLegacyClientInterop = reconcile.KeepBool(cfg.EnableLegacyClientInterop, read.EnableLegacyClientInterop)
+}
+
+func (r *migrationConfigurationResource) reconcileRead(prior, read *migrationConfigurationModel) {
 }

@@ -158,12 +158,14 @@ func (r *callHoldPolicyResource) Read(ctx context.Context, req resource.ReadRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -328,4 +330,11 @@ func (r *callHoldPolicyResource) reconcileState(cfg, read *callHoldPolicyModel) 
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.StreamingSourceAuthType = reconcile.KeepStr(cfg.StreamingSourceAuthType, read.StreamingSourceAuthType)
 	read.StreamingSourceUrl = reconcile.KeepStr(cfg.StreamingSourceUrl, read.StreamingSourceUrl)
+}
+
+func (r *callHoldPolicyResource) reconcileRead(prior, read *callHoldPolicyModel) {
+	read.AudioFileId = reconcile.KeepStrFold(prior.AudioFileId, read.AudioFileId)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.StreamingSourceAuthType = reconcile.KeepStrFold(prior.StreamingSourceAuthType, read.StreamingSourceAuthType)
+	read.StreamingSourceUrl = reconcile.KeepStrFold(prior.StreamingSourceUrl, read.StreamingSourceUrl)
 }

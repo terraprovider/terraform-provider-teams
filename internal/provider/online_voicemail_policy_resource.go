@@ -255,12 +255,14 @@ func (r *onlineVoicemailPolicyResource) Read(ctx context.Context, req resource.R
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -549,4 +551,14 @@ func (r *onlineVoicemailPolicyResource) reconcileState(cfg, read *onlineVoicemai
 	read.PrimarySystemPromptLanguage = reconcile.KeepStr(cfg.PrimarySystemPromptLanguage, read.PrimarySystemPromptLanguage)
 	read.SecondarySystemPromptLanguage = reconcile.KeepStr(cfg.SecondarySystemPromptLanguage, read.SecondarySystemPromptLanguage)
 	read.ShareData = reconcile.KeepStr(cfg.ShareData, read.ShareData)
+}
+
+func (r *onlineVoicemailPolicyResource) reconcileRead(prior, read *onlineVoicemailPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.MaximumRecordingLength = reconcile.KeepStrFold(prior.MaximumRecordingLength, read.MaximumRecordingLength)
+	read.PostambleAudioFile = reconcile.KeepStrFold(prior.PostambleAudioFile, read.PostambleAudioFile)
+	read.PreambleAudioFile = reconcile.KeepStrFold(prior.PreambleAudioFile, read.PreambleAudioFile)
+	read.PrimarySystemPromptLanguage = reconcile.KeepStrFold(prior.PrimarySystemPromptLanguage, read.PrimarySystemPromptLanguage)
+	read.SecondarySystemPromptLanguage = reconcile.KeepStrFold(prior.SecondarySystemPromptLanguage, read.SecondarySystemPromptLanguage)
+	read.ShareData = reconcile.KeepStrFold(prior.ShareData, read.ShareData)
 }

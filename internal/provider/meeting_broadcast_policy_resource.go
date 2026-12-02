@@ -175,12 +175,14 @@ func (r *meetingBroadcastPolicyResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -368,4 +370,10 @@ func (r *meetingBroadcastPolicyResource) reconcileState(cfg, read *meetingBroadc
 	read.BroadcastAttendeeVisibilityMode = reconcile.KeepStr(cfg.BroadcastAttendeeVisibilityMode, read.BroadcastAttendeeVisibilityMode)
 	read.BroadcastRecordingMode = reconcile.KeepStr(cfg.BroadcastRecordingMode, read.BroadcastRecordingMode)
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
+}
+
+func (r *meetingBroadcastPolicyResource) reconcileRead(prior, read *meetingBroadcastPolicyModel) {
+	read.BroadcastAttendeeVisibilityMode = reconcile.KeepStrFold(prior.BroadcastAttendeeVisibilityMode, read.BroadcastAttendeeVisibilityMode)
+	read.BroadcastRecordingMode = reconcile.KeepStrFold(prior.BroadcastRecordingMode, read.BroadcastRecordingMode)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }
