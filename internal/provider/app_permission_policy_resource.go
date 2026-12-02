@@ -182,12 +182,14 @@ func (r *appPermissionPolicyResource) Read(ctx context.Context, req resource.Rea
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -382,4 +384,11 @@ func (r *appPermissionPolicyResource) reconcileState(cfg, read *appPermissionPol
 	read.GlobalCatalogAppsType = reconcile.KeepStr(cfg.GlobalCatalogAppsType, read.GlobalCatalogAppsType)
 	read.PrivateCatalogApps = reconcile.KeepStr(cfg.PrivateCatalogApps, read.PrivateCatalogApps)
 	read.PrivateCatalogAppsType = reconcile.KeepStr(cfg.PrivateCatalogAppsType, read.PrivateCatalogAppsType)
+}
+
+func (r *appPermissionPolicyResource) reconcileRead(prior, read *appPermissionPolicyModel) {
+	read.DefaultCatalogAppsType = reconcile.KeepStrFold(prior.DefaultCatalogAppsType, read.DefaultCatalogAppsType)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.GlobalCatalogAppsType = reconcile.KeepStrFold(prior.GlobalCatalogAppsType, read.GlobalCatalogAppsType)
+	read.PrivateCatalogAppsType = reconcile.KeepStrFold(prior.PrivateCatalogAppsType, read.PrivateCatalogAppsType)
 }

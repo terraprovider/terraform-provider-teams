@@ -224,12 +224,14 @@ func (r *updateManagementPolicyResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -478,4 +480,11 @@ func (r *updateManagementPolicyResource) reconcileState(cfg, read *updateManagem
 	read.UpdateTime = reconcile.KeepStr(cfg.UpdateTime, read.UpdateTime)
 	read.UpdateTimeOfDay = reconcile.KeepStr(cfg.UpdateTimeOfDay, read.UpdateTimeOfDay)
 	read.UseNewTeamsClient = reconcile.KeepStr(cfg.UseNewTeamsClient, read.UseNewTeamsClient)
+}
+
+func (r *updateManagementPolicyResource) reconcileRead(prior, read *updateManagementPolicyModel) {
+	read.AllowPublicPreview = reconcile.KeepStrFold(prior.AllowPublicPreview, read.AllowPublicPreview)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.UpdateTime = reconcile.KeepStrFold(prior.UpdateTime, read.UpdateTime)
+	read.UseNewTeamsClient = reconcile.KeepStrFold(prior.UseNewTeamsClient, read.UseNewTeamsClient)
 }

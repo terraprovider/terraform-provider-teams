@@ -559,12 +559,14 @@ func (r *messagingPolicyResource) Read(ctx context.Context, req resource.ReadReq
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -1254,4 +1256,16 @@ func (r *messagingPolicyResource) reconcileState(cfg, read *messagingPolicyModel
 	read.ReadReceiptsEnabledType = reconcile.KeepStr(cfg.ReadReceiptsEnabledType, read.ReadReceiptsEnabledType)
 	read.UseB2BInvitesToAddExternalUsers = reconcile.KeepBool(cfg.UseB2BInvitesToAddExternalUsers, read.UseB2BInvitesToAddExternalUsers)
 	read.UsersCanDeleteBotMessages = reconcile.KeepBool(cfg.UsersCanDeleteBotMessages, read.UsersCanDeleteBotMessages)
+}
+
+func (r *messagingPolicyResource) reconcileRead(prior, read *messagingPolicyModel) {
+	read.AudioMessageEnabledType = reconcile.KeepStrFold(prior.AudioMessageEnabledType, read.AudioMessageEnabledType)
+	read.AutoShareFilesInExternalChats = reconcile.KeepStrFold(prior.AutoShareFilesInExternalChats, read.AutoShareFilesInExternalChats)
+	read.ChannelsInChatListEnabledType = reconcile.KeepStrFold(prior.ChannelsInChatListEnabledType, read.ChannelsInChatListEnabledType)
+	read.ChatPermissionRole = reconcile.KeepStrFold(prior.ChatPermissionRole, read.ChatPermissionRole)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.DesignerForBackgroundsAndImages = reconcile.KeepStrFold(prior.DesignerForBackgroundsAndImages, read.DesignerForBackgroundsAndImages)
+	read.GiphyRatingType = reconcile.KeepStrFold(prior.GiphyRatingType, read.GiphyRatingType)
+	read.InOrganizationChatControl = reconcile.KeepStrFold(prior.InOrganizationChatControl, read.InOrganizationChatControl)
+	read.ReadReceiptsEnabledType = reconcile.KeepStrFold(prior.ReadReceiptsEnabledType, read.ReadReceiptsEnabledType)
 }

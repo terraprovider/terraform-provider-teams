@@ -182,12 +182,14 @@ func (r *emergencyCallingPolicyResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -382,4 +384,11 @@ func (r *emergencyCallingPolicyResource) reconcileState(cfg, read *emergencyCall
 	read.NotificationDialOutNumber = reconcile.KeepStr(cfg.NotificationDialOutNumber, read.NotificationDialOutNumber)
 	read.NotificationGroup = reconcile.KeepStr(cfg.NotificationGroup, read.NotificationGroup)
 	read.NotificationMode = reconcile.KeepStr(cfg.NotificationMode, read.NotificationMode)
+}
+
+func (r *emergencyCallingPolicyResource) reconcileRead(prior, read *emergencyCallingPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.EnhancedEmergencyServiceDisclaimer = reconcile.KeepStrFold(prior.EnhancedEmergencyServiceDisclaimer, read.EnhancedEmergencyServiceDisclaimer)
+	read.NotificationDialOutNumber = reconcile.KeepStrFold(prior.NotificationDialOutNumber, read.NotificationDialOutNumber)
+	read.NotificationGroup = reconcile.KeepStrFold(prior.NotificationGroup, read.NotificationGroup)
 }

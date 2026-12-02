@@ -219,12 +219,14 @@ func (r *onlineDialInConferencingTenantSettingsResource) Read(ctx context.Contex
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -602,4 +604,14 @@ func (r *onlineDialInConferencingTenantSettingsResource) reconcileState(cfg, rea
 	read.SendEmailFromDisplayName = reconcile.KeepStr(cfg.SendEmailFromDisplayName, read.SendEmailFromDisplayName)
 	read.SendEmailFromOverride = reconcile.KeepBool(cfg.SendEmailFromOverride, read.SendEmailFromOverride)
 	read.UseUniqueConferenceIds = reconcile.KeepBool(cfg.UseUniqueConferenceIds, read.UseUniqueConferenceIds)
+}
+
+func (r *onlineDialInConferencingTenantSettingsResource) reconcileRead(prior, read *onlineDialInConferencingTenantSettingsModel) {
+	read.AllowFederatedUsersToDialOutToSelf = reconcile.KeepStrFold(prior.AllowFederatedUsersToDialOutToSelf, read.AllowFederatedUsersToDialOutToSelf)
+	read.AllowFederatedUsersToDialOutToThirdParty = reconcile.KeepStrFold(prior.AllowFederatedUsersToDialOutToThirdParty, read.AllowFederatedUsersToDialOutToThirdParty)
+	read.DynamicCallerIdMode = reconcile.KeepStrFold(prior.DynamicCallerIdMode, read.DynamicCallerIdMode)
+	read.EntryExitAnnouncementsType = reconcile.KeepStrFold(prior.EntryExitAnnouncementsType, read.EntryExitAnnouncementsType)
+	read.MaskPstnNumbersType = reconcile.KeepStrFold(prior.MaskPstnNumbersType, read.MaskPstnNumbersType)
+	read.SendEmailFromAddress = reconcile.KeepStrFold(prior.SendEmailFromAddress, read.SendEmailFromAddress)
+	read.SendEmailFromDisplayName = reconcile.KeepStrFold(prior.SendEmailFromDisplayName, read.SendEmailFromDisplayName)
 }

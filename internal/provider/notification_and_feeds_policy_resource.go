@@ -108,12 +108,14 @@ func (r *notificationAndFeedsPolicyResource) Read(ctx context.Context, req resou
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -253,4 +255,10 @@ func (r *notificationAndFeedsPolicyResource) reconcileState(cfg, read *notificat
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.SuggestedFeedsEnabledType = reconcile.KeepStr(cfg.SuggestedFeedsEnabledType, read.SuggestedFeedsEnabledType)
 	read.TrendingFeedsEnabledType = reconcile.KeepStr(cfg.TrendingFeedsEnabledType, read.TrendingFeedsEnabledType)
+}
+
+func (r *notificationAndFeedsPolicyResource) reconcileRead(prior, read *notificationAndFeedsPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.SuggestedFeedsEnabledType = reconcile.KeepStrFold(prior.SuggestedFeedsEnabledType, read.SuggestedFeedsEnabledType)
+	read.TrendingFeedsEnabledType = reconcile.KeepStrFold(prior.TrendingFeedsEnabledType, read.TrendingFeedsEnabledType)
 }

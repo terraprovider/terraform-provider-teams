@@ -141,12 +141,14 @@ func (r *virtualAppointmentsPolicyResource) Read(ctx context.Context, req resour
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -290,4 +292,7 @@ func readVirtualAppointmentsPolicy(ctx context.Context, obj map[string]any, m *v
 
 func (r *virtualAppointmentsPolicyResource) reconcileState(cfg, read *virtualAppointmentsPolicyModel) {
 	read.EnableSmsNotifications = reconcile.KeepBool(cfg.EnableSmsNotifications, read.EnableSmsNotifications)
+}
+
+func (r *virtualAppointmentsPolicyResource) reconcileRead(prior, read *virtualAppointmentsPolicyModel) {
 }

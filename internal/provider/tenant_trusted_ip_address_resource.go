@@ -152,12 +152,14 @@ func (r *tenantTrustedIPAddressResource) Read(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -316,4 +318,9 @@ func (r *tenantTrustedIPAddressResource) reconcileState(cfg, read *tenantTrusted
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.IPAddress = reconcile.KeepStr(cfg.IPAddress, read.IPAddress)
 	read.MaskBits = reconcile.KeepInt64(cfg.MaskBits, read.MaskBits)
+}
+
+func (r *tenantTrustedIPAddressResource) reconcileRead(prior, read *tenantTrustedIPAddressModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.IPAddress = reconcile.KeepStrFold(prior.IPAddress, read.IPAddress)
 }

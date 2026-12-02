@@ -184,12 +184,14 @@ func (r *callParkPolicyResource) Read(ctx context.Context, req resource.ReadRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -391,4 +393,8 @@ func (r *callParkPolicyResource) reconcileState(cfg, read *callParkPolicyModel) 
 	read.ParkTimeoutSeconds = reconcile.KeepInt64(cfg.ParkTimeoutSeconds, read.ParkTimeoutSeconds)
 	read.PickupRangeEnd = reconcile.KeepInt64(cfg.PickupRangeEnd, read.PickupRangeEnd)
 	read.PickupRangeStart = reconcile.KeepInt64(cfg.PickupRangeStart, read.PickupRangeStart)
+}
+
+func (r *callParkPolicyResource) reconcileRead(prior, read *callParkPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }

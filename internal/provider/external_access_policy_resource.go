@@ -279,12 +279,14 @@ func (r *externalAccessPolicyResource) Read(ctx context.Context, req resource.Re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -612,4 +614,8 @@ func (r *externalAccessPolicyResource) reconcileState(cfg, read *externalAccessP
 	read.EnableXmppAccess = reconcile.KeepBool(cfg.EnableXmppAccess, read.EnableXmppAccess)
 	read.FederatedBilateralChats = reconcile.KeepBool(cfg.FederatedBilateralChats, read.FederatedBilateralChats)
 	read.RestrictTeamsConsumerAccessToExternalUserProfiles = reconcile.KeepBool(cfg.RestrictTeamsConsumerAccessToExternalUserProfiles, read.RestrictTeamsConsumerAccessToExternalUserProfiles)
+}
+
+func (r *externalAccessPolicyResource) reconcileRead(prior, read *externalAccessPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }

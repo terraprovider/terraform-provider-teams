@@ -170,12 +170,14 @@ func (r *videoInteropServiceProviderResource) Read(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -352,4 +354,11 @@ func (r *videoInteropServiceProviderResource) reconcileState(cfg, read *videoInt
 	read.InstructionUri = reconcile.KeepStr(cfg.InstructionUri, read.InstructionUri)
 	read.Name = reconcile.KeepStr(cfg.Name, read.Name)
 	read.TenantKey = reconcile.KeepStr(cfg.TenantKey, read.TenantKey)
+}
+
+func (r *videoInteropServiceProviderResource) reconcileRead(prior, read *videoInteropServiceProviderModel) {
+	read.AadApplicationIds = reconcile.KeepStrFold(prior.AadApplicationIds, read.AadApplicationIds)
+	read.InstructionUri = reconcile.KeepStrFold(prior.InstructionUri, read.InstructionUri)
+	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
+	read.TenantKey = reconcile.KeepStrFold(prior.TenantKey, read.TenantKey)
 }

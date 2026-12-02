@@ -149,12 +149,14 @@ func (r *workLocationDetectionPolicyResource) Read(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -308,4 +310,8 @@ func readWorkLocationDetectionPolicy(ctx context.Context, obj map[string]any, m 
 func (r *workLocationDetectionPolicyResource) reconcileState(cfg, read *workLocationDetectionPolicyModel) {
 	read.EnableWorkLocationDetection = reconcile.KeepBool(cfg.EnableWorkLocationDetection, read.EnableWorkLocationDetection)
 	read.UserSettingsDefault = reconcile.KeepStr(cfg.UserSettingsDefault, read.UserSettingsDefault)
+}
+
+func (r *workLocationDetectionPolicyResource) reconcileRead(prior, read *workLocationDetectionPolicyModel) {
+	read.UserSettingsDefault = reconcile.KeepStrFold(prior.UserSettingsDefault, read.UserSettingsDefault)
 }

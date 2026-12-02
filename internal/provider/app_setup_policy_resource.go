@@ -207,12 +207,14 @@ func (r *appSetupPolicyResource) Read(ctx context.Context, req resource.ReadRequ
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -442,4 +444,8 @@ func (r *appSetupPolicyResource) reconcileState(cfg, read *appSetupPolicyModel) 
 	read.PinnedAppBarApps = reconcile.KeepStr(cfg.PinnedAppBarApps, read.PinnedAppBarApps)
 	read.PinnedCallingBarApps = reconcile.KeepStr(cfg.PinnedCallingBarApps, read.PinnedCallingBarApps)
 	read.PinnedMessageBarApps = reconcile.KeepStr(cfg.PinnedMessageBarApps, read.PinnedMessageBarApps)
+}
+
+func (r *appSetupPolicyResource) reconcileRead(prior, read *appSetupPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }

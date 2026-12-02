@@ -149,12 +149,14 @@ func (r *audioConferencingPolicyResource) Read(ctx context.Context, req resource
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -308,4 +310,7 @@ func readAudioConferencingPolicy(ctx context.Context, obj map[string]any, m *aud
 func (r *audioConferencingPolicyResource) reconcileState(cfg, read *audioConferencingPolicyModel) {
 	read.AllowTollFreeDialin = reconcile.KeepBool(cfg.AllowTollFreeDialin, read.AllowTollFreeDialin)
 	read.MeetingInvitePhoneNumbers = reconcile.KeepStr(cfg.MeetingInvitePhoneNumbers, read.MeetingInvitePhoneNumbers)
+}
+
+func (r *audioConferencingPolicyResource) reconcileRead(prior, read *audioConferencingPolicyModel) {
 }

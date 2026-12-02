@@ -170,12 +170,14 @@ func (r *inboundBlockedNumberPatternResource) Read(ctx context.Context, req reso
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -353,4 +355,10 @@ func (r *inboundBlockedNumberPatternResource) reconcileState(cfg, read *inboundB
 	read.Name = reconcile.KeepStr(cfg.Name, read.Name)
 	read.Pattern = reconcile.KeepStr(cfg.Pattern, read.Pattern)
 	read.ResourceAccount = reconcile.KeepStr(cfg.ResourceAccount, read.ResourceAccount)
+}
+
+func (r *inboundBlockedNumberPatternResource) reconcileRead(prior, read *inboundBlockedNumberPatternModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
+	read.Pattern = reconcile.KeepStrFold(prior.Pattern, read.Pattern)
 }

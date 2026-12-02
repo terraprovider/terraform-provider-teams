@@ -134,12 +134,14 @@ func (r *bYODAndDesksPolicyResource) Read(ctx context.Context, req resource.Read
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -277,4 +279,8 @@ func readBYODAndDesksPolicy(ctx context.Context, obj map[string]any, m *bYODAndD
 
 func (r *bYODAndDesksPolicyResource) reconcileState(cfg, read *bYODAndDesksPolicyModel) {
 	read.DeviceDataCollection = reconcile.KeepStr(cfg.DeviceDataCollection, read.DeviceDataCollection)
+}
+
+func (r *bYODAndDesksPolicyResource) reconcileRead(prior, read *bYODAndDesksPolicyModel) {
+	read.DeviceDataCollection = reconcile.KeepStrFold(prior.DeviceDataCollection, read.DeviceDataCollection)
 }

@@ -501,12 +501,14 @@ func (r *voiceApplicationsPolicyResource) Read(ctx context.Context, req resource
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -1116,4 +1118,16 @@ func (r *voiceApplicationsPolicyResource) reconcileState(cfg, read *voiceApplica
 	read.RealTimeAgentMetricsPermission = reconcile.KeepStr(cfg.RealTimeAgentMetricsPermission, read.RealTimeAgentMetricsPermission)
 	read.RealTimeAutoAttendantMetricsPermission = reconcile.KeepStr(cfg.RealTimeAutoAttendantMetricsPermission, read.RealTimeAutoAttendantMetricsPermission)
 	read.RealTimeCallQueueMetricsPermission = reconcile.KeepStr(cfg.RealTimeCallQueueMetricsPermission, read.RealTimeCallQueueMetricsPermission)
+}
+
+func (r *voiceApplicationsPolicyResource) reconcileRead(prior, read *voiceApplicationsPolicyModel) {
+	read.CallQueueAgentMonitorMode = reconcile.KeepStrFold(prior.CallQueueAgentMonitorMode, read.CallQueueAgentMonitorMode)
+	read.CallQueueAgentMonitorNotificationMode = reconcile.KeepStrFold(prior.CallQueueAgentMonitorNotificationMode, read.CallQueueAgentMonitorNotificationMode)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.HistoricalAgentMetricsPermission = reconcile.KeepStrFold(prior.HistoricalAgentMetricsPermission, read.HistoricalAgentMetricsPermission)
+	read.HistoricalAutoAttendantMetricsPermission = reconcile.KeepStrFold(prior.HistoricalAutoAttendantMetricsPermission, read.HistoricalAutoAttendantMetricsPermission)
+	read.HistoricalCallQueueMetricsPermission = reconcile.KeepStrFold(prior.HistoricalCallQueueMetricsPermission, read.HistoricalCallQueueMetricsPermission)
+	read.RealTimeAgentMetricsPermission = reconcile.KeepStrFold(prior.RealTimeAgentMetricsPermission, read.RealTimeAgentMetricsPermission)
+	read.RealTimeAutoAttendantMetricsPermission = reconcile.KeepStrFold(prior.RealTimeAutoAttendantMetricsPermission, read.RealTimeAutoAttendantMetricsPermission)
+	read.RealTimeCallQueueMetricsPermission = reconcile.KeepStrFold(prior.RealTimeCallQueueMetricsPermission, read.RealTimeCallQueueMetricsPermission)
 }

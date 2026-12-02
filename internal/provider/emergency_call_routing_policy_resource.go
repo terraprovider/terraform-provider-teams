@@ -157,12 +157,14 @@ func (r *emergencyCallRoutingPolicyResource) Read(ctx context.Context, req resou
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -326,4 +328,8 @@ func (r *emergencyCallRoutingPolicyResource) reconcileState(cfg, read *emergency
 	read.AllowEnhancedEmergencyServices = reconcile.KeepBool(cfg.AllowEnhancedEmergencyServices, read.AllowEnhancedEmergencyServices)
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.EmergencyNumbers = reconcile.KeepStr(cfg.EmergencyNumbers, read.EmergencyNumbers)
+}
+
+func (r *emergencyCallRoutingPolicyResource) reconcileRead(prior, read *emergencyCallRoutingPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }

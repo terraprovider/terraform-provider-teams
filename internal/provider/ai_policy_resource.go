@@ -166,12 +166,14 @@ func (r *aIPolicyResource) Read(ctx context.Context, req resource.ReadRequest, r
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -345,4 +347,12 @@ func (r *aIPolicyResource) reconcileState(cfg, read *aIPolicyModel) {
 	read.EnrollVoice = reconcile.KeepStr(cfg.EnrollVoice, read.EnrollVoice)
 	read.PassiveVoiceEnrollment = reconcile.KeepStr(cfg.PassiveVoiceEnrollment, read.PassiveVoiceEnrollment)
 	read.SpeakerAttributionForBYOD = reconcile.KeepStr(cfg.SpeakerAttributionForBYOD, read.SpeakerAttributionForBYOD)
+}
+
+func (r *aIPolicyResource) reconcileRead(prior, read *aIPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.EnrollFace = reconcile.KeepStrFold(prior.EnrollFace, read.EnrollFace)
+	read.EnrollVoice = reconcile.KeepStrFold(prior.EnrollVoice, read.EnrollVoice)
+	read.PassiveVoiceEnrollment = reconcile.KeepStrFold(prior.PassiveVoiceEnrollment, read.PassiveVoiceEnrollment)
+	read.SpeakerAttributionForBYOD = reconcile.KeepStrFold(prior.SpeakerAttributionForBYOD, read.SpeakerAttributionForBYOD)
 }

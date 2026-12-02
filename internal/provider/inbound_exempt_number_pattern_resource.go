@@ -162,12 +162,14 @@ func (r *inboundExemptNumberPatternResource) Read(ctx context.Context, req resou
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -335,4 +337,10 @@ func (r *inboundExemptNumberPatternResource) reconcileState(cfg, read *inboundEx
 	read.Enabled = reconcile.KeepBool(cfg.Enabled, read.Enabled)
 	read.Name = reconcile.KeepStr(cfg.Name, read.Name)
 	read.Pattern = reconcile.KeepStr(cfg.Pattern, read.Pattern)
+}
+
+func (r *inboundExemptNumberPatternResource) reconcileRead(prior, read *inboundExemptNumberPatternModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
+	read.Pattern = reconcile.KeepStrFold(prior.Pattern, read.Pattern)
 }

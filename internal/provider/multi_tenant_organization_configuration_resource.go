@@ -98,12 +98,14 @@ func (r *multiTenantOrganizationConfigurationResource) Read(ctx context.Context,
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -225,4 +227,8 @@ func readMultiTenantOrganizationConfiguration(ctx context.Context, obj map[strin
 
 func (r *multiTenantOrganizationConfigurationResource) reconcileState(cfg, read *multiTenantOrganizationConfigurationModel) {
 	read.CopilotFromHomeTenant = reconcile.KeepStr(cfg.CopilotFromHomeTenant, read.CopilotFromHomeTenant)
+}
+
+func (r *multiTenantOrganizationConfigurationResource) reconcileRead(prior, read *multiTenantOrganizationConfigurationModel) {
+	read.CopilotFromHomeTenant = reconcile.KeepStrFold(prior.CopilotFromHomeTenant, read.CopilotFromHomeTenant)
 }

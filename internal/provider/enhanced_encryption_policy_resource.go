@@ -152,12 +152,14 @@ func (r *enhancedEncryptionPolicyResource) Read(ctx context.Context, req resourc
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -313,4 +315,10 @@ func (r *enhancedEncryptionPolicyResource) reconcileState(cfg, read *enhancedEnc
 	read.CallingEndtoEndEncryptionEnabledType = reconcile.KeepStr(cfg.CallingEndtoEndEncryptionEnabledType, read.CallingEndtoEndEncryptionEnabledType)
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.MeetingEndToEndEncryption = reconcile.KeepStr(cfg.MeetingEndToEndEncryption, read.MeetingEndToEndEncryption)
+}
+
+func (r *enhancedEncryptionPolicyResource) reconcileRead(prior, read *enhancedEncryptionPolicyModel) {
+	read.CallingEndtoEndEncryptionEnabledType = reconcile.KeepStrFold(prior.CallingEndtoEndEncryptionEnabledType, read.CallingEndtoEndEncryptionEnabledType)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.MeetingEndToEndEncryption = reconcile.KeepStrFold(prior.MeetingEndToEndEncryption, read.MeetingEndToEndEncryption)
 }

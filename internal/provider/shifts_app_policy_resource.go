@@ -99,12 +99,14 @@ func (r *shiftsAppPolicyResource) Read(ctx context.Context, req resource.ReadReq
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -232,4 +234,7 @@ func readShiftsAppPolicy(ctx context.Context, obj map[string]any, m *shiftsAppPo
 
 func (r *shiftsAppPolicyResource) reconcileState(cfg, read *shiftsAppPolicyModel) {
 	read.AllowTimeClockLocationDetection = reconcile.KeepBool(cfg.AllowTimeClockLocationDetection, read.AllowTimeClockLocationDetection)
+}
+
+func (r *shiftsAppPolicyResource) reconcileRead(prior, read *shiftsAppPolicyModel) {
 }

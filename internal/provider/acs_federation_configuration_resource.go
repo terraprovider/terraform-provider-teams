@@ -125,12 +125,14 @@ func (r *acsFederationConfigurationResource) Read(ctx context.Context, req resou
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -310,4 +312,8 @@ func (r *acsFederationConfigurationResource) reconcileState(cfg, read *acsFedera
 	read.HideBannerForAllowedAcsUsers = reconcile.KeepBool(cfg.HideBannerForAllowedAcsUsers, read.HideBannerForAllowedAcsUsers)
 	read.LabelForAllowedAcsUsers = reconcile.KeepStr(cfg.LabelForAllowedAcsUsers, read.LabelForAllowedAcsUsers)
 	read.RequireAcsFederationForMeeting = reconcile.KeepBool(cfg.RequireAcsFederationForMeeting, read.RequireAcsFederationForMeeting)
+}
+
+func (r *acsFederationConfigurationResource) reconcileRead(prior, read *acsFederationConfigurationModel) {
+	read.LabelForAllowedAcsUsers = reconcile.KeepStrFold(prior.LabelForAllowedAcsUsers, read.LabelForAllowedAcsUsers)
 }

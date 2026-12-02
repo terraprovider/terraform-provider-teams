@@ -131,12 +131,14 @@ func (r *meetingBroadcastConfigurationResource) Read(ctx context.Context, req re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -319,4 +321,13 @@ func (r *meetingBroadcastConfigurationResource) reconcileState(cfg, read *meetin
 	read.SdnProviderName = reconcile.KeepStr(cfg.SdnProviderName, read.SdnProviderName)
 	read.SdnRuntimeConfiguration = reconcile.KeepStr(cfg.SdnRuntimeConfiguration, read.SdnRuntimeConfiguration)
 	read.SupportURL = reconcile.KeepStr(cfg.SupportURL, read.SupportURL)
+}
+
+func (r *meetingBroadcastConfigurationResource) reconcileRead(prior, read *meetingBroadcastConfigurationModel) {
+	read.SdnApiTemplateUrl = reconcile.KeepStrFold(prior.SdnApiTemplateUrl, read.SdnApiTemplateUrl)
+	read.SdnApiToken = reconcile.KeepStrFold(prior.SdnApiToken, read.SdnApiToken)
+	read.SdnLicenseId = reconcile.KeepStrFold(prior.SdnLicenseId, read.SdnLicenseId)
+	read.SdnProviderName = reconcile.KeepStrFold(prior.SdnProviderName, read.SdnProviderName)
+	read.SdnRuntimeConfiguration = reconcile.KeepStrFold(prior.SdnRuntimeConfiguration, read.SdnRuntimeConfiguration)
+	read.SupportURL = reconcile.KeepStrFold(prior.SupportURL, read.SupportURL)
 }

@@ -146,12 +146,14 @@ func (r *guestMeetingConfigurationResource) Read(ctx context.Context, req resour
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -378,4 +380,9 @@ func (r *guestMeetingConfigurationResource) reconcileState(cfg, read *guestMeeti
 	read.AllowTranscription = reconcile.KeepBool(cfg.AllowTranscription, read.AllowTranscription)
 	read.LiveCaptionsEnabledType = reconcile.KeepStr(cfg.LiveCaptionsEnabledType, read.LiveCaptionsEnabledType)
 	read.ScreenSharingMode = reconcile.KeepStr(cfg.ScreenSharingMode, read.ScreenSharingMode)
+}
+
+func (r *guestMeetingConfigurationResource) reconcileRead(prior, read *guestMeetingConfigurationModel) {
+	read.LiveCaptionsEnabledType = reconcile.KeepStrFold(prior.LiveCaptionsEnabledType, read.LiveCaptionsEnabledType)
+	read.ScreenSharingMode = reconcile.KeepStrFold(prior.ScreenSharingMode, read.ScreenSharingMode)
 }

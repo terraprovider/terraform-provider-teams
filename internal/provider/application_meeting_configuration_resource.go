@@ -98,12 +98,14 @@ func (r *applicationMeetingConfigurationResource) Read(ctx context.Context, req 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -225,4 +227,7 @@ func readApplicationMeetingConfiguration(ctx context.Context, obj map[string]any
 
 func (r *applicationMeetingConfigurationResource) reconcileState(cfg, read *applicationMeetingConfigurationModel) {
 	read.AllowRemoveParticipantAppIds = reconcile.KeepStr(cfg.AllowRemoveParticipantAppIds, read.AllowRemoveParticipantAppIds)
+}
+
+func (r *applicationMeetingConfigurationResource) reconcileRead(prior, read *applicationMeetingConfigurationModel) {
 }

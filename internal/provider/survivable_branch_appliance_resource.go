@@ -149,12 +149,14 @@ func (r *survivableBranchApplianceResource) Read(ctx context.Context, req resour
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -306,4 +308,10 @@ func (r *survivableBranchApplianceResource) reconcileState(cfg, read *survivable
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.Fqdn = reconcile.KeepStr(cfg.Fqdn, read.Fqdn)
 	read.Site = reconcile.KeepStr(cfg.Site, read.Site)
+}
+
+func (r *survivableBranchApplianceResource) reconcileRead(prior, read *survivableBranchApplianceModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.Fqdn = reconcile.KeepStrFold(prior.Fqdn, read.Fqdn)
+	read.Site = reconcile.KeepStrFold(prior.Site, read.Site)
 }

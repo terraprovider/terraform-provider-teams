@@ -187,12 +187,14 @@ func (r *tenantFederationConfigurationResource) Read(ctx context.Context, req re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -507,4 +509,9 @@ func (r *tenantFederationConfigurationResource) reconcileState(cfg, read *tenant
 	read.SecurityTeamAllowBlockListDelegation = reconcile.KeepStr(cfg.SecurityTeamAllowBlockListDelegation, read.SecurityTeamAllowBlockListDelegation)
 	read.SharedSipAddressSpace = reconcile.KeepBool(cfg.SharedSipAddressSpace, read.SharedSipAddressSpace)
 	read.TreatDiscoveredPartnersAsUnverified = reconcile.KeepBool(cfg.TreatDiscoveredPartnersAsUnverified, read.TreatDiscoveredPartnersAsUnverified)
+}
+
+func (r *tenantFederationConfigurationResource) reconcileRead(prior, read *tenantFederationConfigurationModel) {
+	read.ExternalAccessWithTrialTenants = reconcile.KeepStrFold(prior.ExternalAccessWithTrialTenants, read.ExternalAccessWithTrialTenants)
+	read.SecurityTeamAllowBlockListDelegation = reconcile.KeepStrFold(prior.SecurityTeamAllowBlockListDelegation, read.SecurityTeamAllowBlockListDelegation)
 }

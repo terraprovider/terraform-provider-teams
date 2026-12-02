@@ -118,12 +118,14 @@ func (r *educationAssignmentsAppPolicyResource) Read(ctx context.Context, req re
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -281,4 +283,12 @@ func (r *educationAssignmentsAppPolicyResource) reconcileState(cfg, read *educat
 	read.TurnItInApiKey = reconcile.KeepStr(cfg.TurnItInApiKey, read.TurnItInApiKey)
 	read.TurnItInApiUrl = reconcile.KeepStr(cfg.TurnItInApiUrl, read.TurnItInApiUrl)
 	read.TurnItInEnabledType = reconcile.KeepStr(cfg.TurnItInEnabledType, read.TurnItInEnabledType)
+}
+
+func (r *educationAssignmentsAppPolicyResource) reconcileRead(prior, read *educationAssignmentsAppPolicyModel) {
+	read.MakeCodeEnabledType = reconcile.KeepStrFold(prior.MakeCodeEnabledType, read.MakeCodeEnabledType)
+	read.ParentDigestEnabledType = reconcile.KeepStrFold(prior.ParentDigestEnabledType, read.ParentDigestEnabledType)
+	read.TurnItInApiKey = reconcile.KeepStrFold(prior.TurnItInApiKey, read.TurnItInApiKey)
+	read.TurnItInApiUrl = reconcile.KeepStrFold(prior.TurnItInApiUrl, read.TurnItInApiUrl)
+	read.TurnItInEnabledType = reconcile.KeepStrFold(prior.TurnItInEnabledType, read.TurnItInEnabledType)
 }

@@ -121,12 +121,14 @@ func (r *targetingPolicyResource) Read(ctx context.Context, req resource.ReadReq
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -293,4 +295,13 @@ func (r *targetingPolicyResource) reconcileState(cfg, read *targetingPolicyModel
 	read.ShiftBackedTagsMode = reconcile.KeepStr(cfg.ShiftBackedTagsMode, read.ShiftBackedTagsMode)
 	read.SuggestedPresetTags = reconcile.KeepStr(cfg.SuggestedPresetTags, read.SuggestedPresetTags)
 	read.TeamOwnersEditWhoCanManageTagsMode = reconcile.KeepStr(cfg.TeamOwnersEditWhoCanManageTagsMode, read.TeamOwnersEditWhoCanManageTagsMode)
+}
+
+func (r *targetingPolicyResource) reconcileRead(prior, read *targetingPolicyModel) {
+	read.CustomTagsMode = reconcile.KeepStrFold(prior.CustomTagsMode, read.CustomTagsMode)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.ManageTagsPermissionMode = reconcile.KeepStrFold(prior.ManageTagsPermissionMode, read.ManageTagsPermissionMode)
+	read.ShiftBackedTagsMode = reconcile.KeepStrFold(prior.ShiftBackedTagsMode, read.ShiftBackedTagsMode)
+	read.SuggestedPresetTags = reconcile.KeepStrFold(prior.SuggestedPresetTags, read.SuggestedPresetTags)
+	read.TeamOwnersEditWhoCanManageTagsMode = reconcile.KeepStrFold(prior.TeamOwnersEditWhoCanManageTagsMode, read.TeamOwnersEditWhoCanManageTagsMode)
 }

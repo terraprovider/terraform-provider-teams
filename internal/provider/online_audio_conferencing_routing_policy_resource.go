@@ -152,12 +152,14 @@ func (r *onlineAudioConferencingRoutingPolicyResource) Read(ctx context.Context,
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -314,4 +316,9 @@ func (r *onlineAudioConferencingRoutingPolicyResource) reconcileState(cfg, read 
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.OnlinePstnUsages = reconcile.KeepStr(cfg.OnlinePstnUsages, read.OnlinePstnUsages)
 	read.RouteType = reconcile.KeepStr(cfg.RouteType, read.RouteType)
+}
+
+func (r *onlineAudioConferencingRoutingPolicyResource) reconcileRead(prior, read *onlineAudioConferencingRoutingPolicyModel) {
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.RouteType = reconcile.KeepStrFold(prior.RouteType, read.RouteType)
 }

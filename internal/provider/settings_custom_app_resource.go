@@ -97,12 +97,14 @@ func (r *settingsCustomAppResource) Read(ctx context.Context, req resource.ReadR
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -223,4 +225,7 @@ func readSettingsCustomApp(ctx context.Context, obj map[string]any, m *settingsC
 
 func (r *settingsCustomAppResource) reconcileState(cfg, read *settingsCustomAppModel) {
 	read.IsSideloadedAppsInteractionEnabled = reconcile.KeepBool(cfg.IsSideloadedAppsInteractionEnabled, read.IsSideloadedAppsInteractionEnabled)
+}
+
+func (r *settingsCustomAppResource) reconcileRead(prior, read *settingsCustomAppModel) {
 }

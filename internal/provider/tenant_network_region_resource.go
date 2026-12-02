@@ -155,12 +155,14 @@ func (r *tenantNetworkRegionResource) Read(ctx context.Context, req resource.Rea
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	prior := state
 	if !r.refresh(ctx, r.identityOf(state), &state, &resp.Diagnostics, nil) {
 		if !resp.Diagnostics.HasError() {
 			resp.State.RemoveResource(ctx)
 		}
 		return
 	}
+	r.reconcileRead(&prior, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -321,4 +323,11 @@ func (r *tenantNetworkRegionResource) reconcileState(cfg, read *tenantNetworkReg
 	read.CentralSite = reconcile.KeepStr(cfg.CentralSite, read.CentralSite)
 	read.Description = reconcile.KeepStr(cfg.Description, read.Description)
 	read.NetworkRegionID = reconcile.KeepStr(cfg.NetworkRegionID, read.NetworkRegionID)
+}
+
+func (r *tenantNetworkRegionResource) reconcileRead(prior, read *tenantNetworkRegionModel) {
+	read.BypassID = reconcile.KeepStrFold(prior.BypassID, read.BypassID)
+	read.CentralSite = reconcile.KeepStrFold(prior.CentralSite, read.CentralSite)
+	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.NetworkRegionID = reconcile.KeepStrFold(prior.NetworkRegionID, read.NetworkRegionID)
 }
