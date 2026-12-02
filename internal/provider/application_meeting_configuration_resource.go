@@ -230,4 +230,5 @@ func (r *applicationMeetingConfigurationResource) reconcileState(cfg, read *appl
 }
 
 func (r *applicationMeetingConfigurationResource) reconcileRead(prior, read *applicationMeetingConfigurationModel) {
+	read.AllowRemoveParticipantAppIds = reconcile.KeepStrFold(prior.AllowRemoveParticipantAppIds, read.AllowRemoveParticipantAppIds)
 }

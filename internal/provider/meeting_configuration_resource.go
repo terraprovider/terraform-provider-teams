@@ -619,5 +619,6 @@ func (r *meetingConfigurationResource) reconcileRead(prior, read *meetingConfigu
 	read.HelpURL = reconcile.KeepStrFold(prior.HelpURL, read.HelpURL)
 	read.LegalURL = reconcile.KeepStrFold(prior.LegalURL, read.LegalURL)
 	read.LogoURL = reconcile.KeepStrFold(prior.LogoURL, read.LogoURL)
+	read.PublishedEntraAuthenticationContexts = reconcile.KeepStrFold(prior.PublishedEntraAuthenticationContexts, read.PublishedEntraAuthenticationContexts)
 	read.ReportMeeting = reconcile.KeepStrFold(prior.ReportMeeting, read.ReportMeeting)
 }

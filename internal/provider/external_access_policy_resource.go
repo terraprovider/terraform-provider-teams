@@ -617,5 +617,8 @@ func (r *externalAccessPolicyResource) reconcileState(cfg, read *externalAccessP
 }
 
 func (r *externalAccessPolicyResource) reconcileRead(prior, read *externalAccessPolicyModel) {
+	read.AllowedExternalDomains = reconcile.KeepStrFold(prior.AllowedExternalDomains, read.AllowedExternalDomains)
+	read.BlockedExternalDomains = reconcile.KeepStrFold(prior.BlockedExternalDomains, read.BlockedExternalDomains)
+	read.CommunicationWithExternalOrgs = reconcile.KeepStrFold(prior.CommunicationWithExternalOrgs, read.CommunicationWithExternalOrgs)
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 }

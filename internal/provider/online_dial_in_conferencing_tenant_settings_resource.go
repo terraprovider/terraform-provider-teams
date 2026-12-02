@@ -609,6 +609,7 @@ func (r *onlineDialInConferencingTenantSettingsResource) reconcileState(cfg, rea
 func (r *onlineDialInConferencingTenantSettingsResource) reconcileRead(prior, read *onlineDialInConferencingTenantSettingsModel) {
 	read.AllowFederatedUsersToDialOutToSelf = reconcile.KeepStrFold(prior.AllowFederatedUsersToDialOutToSelf, read.AllowFederatedUsersToDialOutToSelf)
 	read.AllowFederatedUsersToDialOutToThirdParty = reconcile.KeepStrFold(prior.AllowFederatedUsersToDialOutToThirdParty, read.AllowFederatedUsersToDialOutToThirdParty)
+	read.AllowedDialOutExternalDomains = reconcile.KeepStrFold(prior.AllowedDialOutExternalDomains, read.AllowedDialOutExternalDomains)
 	read.DynamicCallerIdMode = reconcile.KeepStrFold(prior.DynamicCallerIdMode, read.DynamicCallerIdMode)
 	read.EntryExitAnnouncementsType = reconcile.KeepStrFold(prior.EntryExitAnnouncementsType, read.EntryExitAnnouncementsType)
 	read.MaskPstnNumbersType = reconcile.KeepStrFold(prior.MaskPstnNumbersType, read.MaskPstnNumbersType)

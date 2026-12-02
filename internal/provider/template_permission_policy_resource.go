@@ -303,4 +303,5 @@ func (r *templatePermissionPolicyResource) reconcileState(cfg, read *templatePer
 
 func (r *templatePermissionPolicyResource) reconcileRead(prior, read *templatePermissionPolicyModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.HiddenTemplates = reconcile.KeepStrFold(prior.HiddenTemplates, read.HiddenTemplates)
 }

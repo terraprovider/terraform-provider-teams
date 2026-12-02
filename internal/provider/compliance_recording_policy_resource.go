@@ -477,6 +477,7 @@ func (r *complianceRecordingPolicyResource) reconcileState(cfg, read *compliance
 }
 
 func (r *complianceRecordingPolicyResource) reconcileRead(prior, read *complianceRecordingPolicyModel) {
+	read.ComplianceRecordingApplications = reconcile.KeepStrFold(prior.ComplianceRecordingApplications, read.ComplianceRecordingApplications)
 	read.CustomBanner = reconcile.KeepStrFold(prior.CustomBanner, read.CustomBanner)
 	read.CustomPromptsPackageId = reconcile.KeepStrFold(prior.CustomPromptsPackageId, read.CustomPromptsPackageId)
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)

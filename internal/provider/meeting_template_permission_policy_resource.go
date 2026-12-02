@@ -321,4 +321,5 @@ func (r *meetingTemplatePermissionPolicyResource) reconcileState(cfg, read *meet
 func (r *meetingTemplatePermissionPolicyResource) reconcileRead(prior, read *meetingTemplatePermissionPolicyModel) {
 	read.DefaultMeetingTemplateId = reconcile.KeepStrFold(prior.DefaultMeetingTemplateId, read.DefaultMeetingTemplateId)
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.HiddenMeetingTemplates = reconcile.KeepStrFold(prior.HiddenMeetingTemplates, read.HiddenMeetingTemplates)
 }

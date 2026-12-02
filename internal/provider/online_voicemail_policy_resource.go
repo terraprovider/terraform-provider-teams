@@ -555,6 +555,7 @@ func (r *onlineVoicemailPolicyResource) reconcileState(cfg, read *onlineVoicemai
 
 func (r *onlineVoicemailPolicyResource) reconcileRead(prior, read *onlineVoicemailPolicyModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.MaximumRecordingLength = reconcile.KeepStrFold(prior.MaximumRecordingLength, read.MaximumRecordingLength)
 	read.PostambleAudioFile = reconcile.KeepStrFold(prior.PostambleAudioFile, read.PostambleAudioFile)
 	read.PreambleAudioFile = reconcile.KeepStrFold(prior.PreambleAudioFile, read.PreambleAudioFile)
 	read.PrimarySystemPromptLanguage = reconcile.KeepStrFold(prior.PrimarySystemPromptLanguage, read.PrimarySystemPromptLanguage)

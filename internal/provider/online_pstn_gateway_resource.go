@@ -782,6 +782,10 @@ func (r *onlinePSTNGatewayResource) reconcileRead(prior, read *onlinePSTNGateway
 	read.Fqdn = reconcile.KeepStrFold(prior.Fqdn, read.Fqdn)
 	read.GatewaySiteId = reconcile.KeepStrFold(prior.GatewaySiteId, read.GatewaySiteId)
 	read.IPAddressVersion = reconcile.KeepStrFold(prior.IPAddressVersion, read.IPAddressVersion)
+	read.InboundPstnNumberTranslationRules = reconcile.KeepStrFold(prior.InboundPstnNumberTranslationRules, read.InboundPstnNumberTranslationRules)
+	read.InboundTeamsNumberTranslationRules = reconcile.KeepStrFold(prior.InboundTeamsNumberTranslationRules, read.InboundTeamsNumberTranslationRules)
 	read.MediaRelayRoutingLocationOverride = reconcile.KeepStrFold(prior.MediaRelayRoutingLocationOverride, read.MediaRelayRoutingLocationOverride)
+	read.OutboundPstnNumberTranslationRules = reconcile.KeepStrFold(prior.OutboundPstnNumberTranslationRules, read.OutboundPstnNumberTranslationRules)
+	read.OutboundTeamsNumberTranslationRules = reconcile.KeepStrFold(prior.OutboundTeamsNumberTranslationRules, read.OutboundTeamsNumberTranslationRules)
 	read.ProxySbc = reconcile.KeepStrFold(prior.ProxySbc, read.ProxySbc)
 }

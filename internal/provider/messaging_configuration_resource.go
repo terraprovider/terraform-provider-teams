@@ -388,5 +388,6 @@ func (r *messagingConfigurationResource) reconcileRead(prior, read *messagingCon
 	read.FileTypeCheck = reconcile.KeepStrFold(prior.FileTypeCheck, read.FileTypeCheck)
 	read.MessagingNotes = reconcile.KeepStrFold(prior.MessagingNotes, read.MessagingNotes)
 	read.ReportIncorrectSecurityDetections = reconcile.KeepStrFold(prior.ReportIncorrectSecurityDetections, read.ReportIncorrectSecurityDetections)
+	read.Storyline = reconcile.KeepStrFold(prior.Storyline, read.Storyline)
 	read.UrlReputationCheck = reconcile.KeepStrFold(prior.UrlReputationCheck, read.UrlReputationCheck)
 }

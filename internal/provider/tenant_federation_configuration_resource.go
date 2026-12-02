@@ -512,6 +512,10 @@ func (r *tenantFederationConfigurationResource) reconcileState(cfg, read *tenant
 }
 
 func (r *tenantFederationConfigurationResource) reconcileRead(prior, read *tenantFederationConfigurationModel) {
+	read.AllowedDomains = reconcile.KeepStrFold(prior.AllowedDomains, read.AllowedDomains)
+	read.AllowedDomainsAsAList = reconcile.KeepStrFold(prior.AllowedDomainsAsAList, read.AllowedDomainsAsAList)
+	read.AllowedTrialTenantDomains = reconcile.KeepStrFold(prior.AllowedTrialTenantDomains, read.AllowedTrialTenantDomains)
+	read.BlockedDomains = reconcile.KeepStrFold(prior.BlockedDomains, read.BlockedDomains)
 	read.ExternalAccessWithTrialTenants = reconcile.KeepStrFold(prior.ExternalAccessWithTrialTenants, read.ExternalAccessWithTrialTenants)
 	read.SecurityTeamAllowBlockListDelegation = reconcile.KeepStrFold(prior.SecurityTeamAllowBlockListDelegation, read.SecurityTeamAllowBlockListDelegation)
 }

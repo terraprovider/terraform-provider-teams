@@ -320,5 +320,6 @@ func (r *sharedCallingRoutingPolicyResource) reconcileState(cfg, read *sharedCal
 
 func (r *sharedCallingRoutingPolicyResource) reconcileRead(prior, read *sharedCallingRoutingPolicyModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.EmergencyNumbers = reconcile.KeepStrFold(prior.EmergencyNumbers, read.EmergencyNumbers)
 	read.ResourceAccount = reconcile.KeepStrFold(prior.ResourceAccount, read.ResourceAccount)
 }

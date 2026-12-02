@@ -485,6 +485,8 @@ func (r *updateManagementPolicyResource) reconcileState(cfg, read *updateManagem
 func (r *updateManagementPolicyResource) reconcileRead(prior, read *updateManagementPolicyModel) {
 	read.AllowPublicPreview = reconcile.KeepStrFold(prior.AllowPublicPreview, read.AllowPublicPreview)
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.DisabledInProductMessages = reconcile.KeepStrFold(prior.DisabledInProductMessages, read.DisabledInProductMessages)
 	read.UpdateTime = reconcile.KeepStrFold(prior.UpdateTime, read.UpdateTime)
+	read.UpdateTimeOfDay = reconcile.KeepStrFold(prior.UpdateTimeOfDay, read.UpdateTimeOfDay)
 	read.UseNewTeamsClient = reconcile.KeepStrFold(prior.UseNewTeamsClient, read.UseNewTeamsClient)
 }

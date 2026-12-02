@@ -318,5 +318,6 @@ func (r *tenantDialPlanResource) reconcileState(cfg, read *tenantDialPlanModel) 
 
 func (r *tenantDialPlanResource) reconcileRead(prior, read *tenantDialPlanModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.NormalizationRules = reconcile.KeepStrFold(prior.NormalizationRules, read.NormalizationRules)
 	read.SimpleName = reconcile.KeepStrFold(prior.SimpleName, read.SimpleName)
 }

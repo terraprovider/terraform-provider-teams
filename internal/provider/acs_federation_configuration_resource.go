@@ -315,5 +315,6 @@ func (r *acsFederationConfigurationResource) reconcileState(cfg, read *acsFedera
 }
 
 func (r *acsFederationConfigurationResource) reconcileRead(prior, read *acsFederationConfigurationModel) {
+	read.AllowedAcsResources = reconcile.KeepStrFold(prior.AllowedAcsResources, read.AllowedAcsResources)
 	read.LabelForAllowedAcsUsers = reconcile.KeepStrFold(prior.LabelForAllowedAcsUsers, read.LabelForAllowedAcsUsers)
 }

@@ -284,5 +284,7 @@ func (r *tenantBlockedCallingNumbersResource) reconcileState(cfg, read *tenantBl
 }
 
 func (r *tenantBlockedCallingNumbersResource) reconcileRead(prior, read *tenantBlockedCallingNumbersModel) {
+	read.InboundBlockedNumberPatterns = reconcile.KeepStrFold(prior.InboundBlockedNumberPatterns, read.InboundBlockedNumberPatterns)
+	read.InboundExemptNumberPatterns = reconcile.KeepStrFold(prior.InboundExemptNumberPatterns, read.InboundExemptNumberPatterns)
 	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
 }

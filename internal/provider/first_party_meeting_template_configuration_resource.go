@@ -246,4 +246,5 @@ func (r *firstPartyMeetingTemplateConfigurationResource) reconcileState(cfg, rea
 
 func (r *firstPartyMeetingTemplateConfigurationResource) reconcileRead(prior, read *firstPartyMeetingTemplateConfigurationModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.TeamsMeetingTemplates = reconcile.KeepStrFold(prior.TeamsMeetingTemplates, read.TeamsMeetingTemplates)
 }

@@ -320,5 +320,6 @@ func (r *onlineAudioConferencingRoutingPolicyResource) reconcileState(cfg, read 
 
 func (r *onlineAudioConferencingRoutingPolicyResource) reconcileRead(prior, read *onlineAudioConferencingRoutingPolicyModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.OnlinePstnUsages = reconcile.KeepStrFold(prior.OnlinePstnUsages, read.OnlinePstnUsages)
 	read.RouteType = reconcile.KeepStrFold(prior.RouteType, read.RouteType)
 }

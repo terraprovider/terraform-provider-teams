@@ -389,6 +389,9 @@ func (r *emergencyCallingPolicyResource) reconcileState(cfg, read *emergencyCall
 func (r *emergencyCallingPolicyResource) reconcileRead(prior, read *emergencyCallingPolicyModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 	read.EnhancedEmergencyServiceDisclaimer = reconcile.KeepStrFold(prior.EnhancedEmergencyServiceDisclaimer, read.EnhancedEmergencyServiceDisclaimer)
+	read.ExtendedNotifications = reconcile.KeepStrFold(prior.ExtendedNotifications, read.ExtendedNotifications)
+	read.ExternalLocationLookupMode = reconcile.KeepStrFold(prior.ExternalLocationLookupMode, read.ExternalLocationLookupMode)
 	read.NotificationDialOutNumber = reconcile.KeepStrFold(prior.NotificationDialOutNumber, read.NotificationDialOutNumber)
 	read.NotificationGroup = reconcile.KeepStrFold(prior.NotificationGroup, read.NotificationGroup)
+	read.NotificationMode = reconcile.KeepStrFold(prior.NotificationMode, read.NotificationMode)
 }

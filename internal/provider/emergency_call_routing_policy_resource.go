@@ -332,4 +332,5 @@ func (r *emergencyCallRoutingPolicyResource) reconcileState(cfg, read *emergency
 
 func (r *emergencyCallRoutingPolicyResource) reconcileRead(prior, read *emergencyCallRoutingPolicyModel) {
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.EmergencyNumbers = reconcile.KeepStrFold(prior.EmergencyNumbers, read.EmergencyNumbers)
 }

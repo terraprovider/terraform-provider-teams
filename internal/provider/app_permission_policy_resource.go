@@ -387,8 +387,11 @@ func (r *appPermissionPolicyResource) reconcileState(cfg, read *appPermissionPol
 }
 
 func (r *appPermissionPolicyResource) reconcileRead(prior, read *appPermissionPolicyModel) {
+	read.DefaultCatalogApps = reconcile.KeepStrFold(prior.DefaultCatalogApps, read.DefaultCatalogApps)
 	read.DefaultCatalogAppsType = reconcile.KeepStrFold(prior.DefaultCatalogAppsType, read.DefaultCatalogAppsType)
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.GlobalCatalogApps = reconcile.KeepStrFold(prior.GlobalCatalogApps, read.GlobalCatalogApps)
 	read.GlobalCatalogAppsType = reconcile.KeepStrFold(prior.GlobalCatalogAppsType, read.GlobalCatalogAppsType)
+	read.PrivateCatalogApps = reconcile.KeepStrFold(prior.PrivateCatalogApps, read.PrivateCatalogApps)
 	read.PrivateCatalogAppsType = reconcile.KeepStrFold(prior.PrivateCatalogAppsType, read.PrivateCatalogAppsType)
 }

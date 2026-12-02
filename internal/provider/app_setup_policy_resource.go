@@ -447,5 +447,11 @@ func (r *appSetupPolicyResource) reconcileState(cfg, read *appSetupPolicyModel) 
 }
 
 func (r *appSetupPolicyResource) reconcileRead(prior, read *appSetupPolicyModel) {
+	read.AdditionalCustomizationApps = reconcile.KeepStrFold(prior.AdditionalCustomizationApps, read.AdditionalCustomizationApps)
+	read.AppPresetList = reconcile.KeepStrFold(prior.AppPresetList, read.AppPresetList)
+	read.AppPresetMeetingList = reconcile.KeepStrFold(prior.AppPresetMeetingList, read.AppPresetMeetingList)
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
+	read.PinnedAppBarApps = reconcile.KeepStrFold(prior.PinnedAppBarApps, read.PinnedAppBarApps)
+	read.PinnedCallingBarApps = reconcile.KeepStrFold(prior.PinnedCallingBarApps, read.PinnedCallingBarApps)
+	read.PinnedMessageBarApps = reconcile.KeepStrFold(prior.PinnedMessageBarApps, read.PinnedMessageBarApps)
 }

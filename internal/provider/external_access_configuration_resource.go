@@ -254,4 +254,5 @@ func (r *externalAccessConfigurationResource) reconcileState(cfg, read *external
 }
 
 func (r *externalAccessConfigurationResource) reconcileRead(prior, read *externalAccessConfigurationModel) {
+	read.BlockedUsers = reconcile.KeepStrFold(prior.BlockedUsers, read.BlockedUsers)
 }

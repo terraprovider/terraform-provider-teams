@@ -395,4 +395,6 @@ func (r *onlineVoiceRouteResource) reconcileRead(prior, read *onlineVoiceRouteMo
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
 	read.NumberPattern = reconcile.KeepStrFold(prior.NumberPattern, read.NumberPattern)
+	read.OnlinePstnGatewayList = reconcile.KeepStrFold(prior.OnlinePstnGatewayList, read.OnlinePstnGatewayList)
+	read.OnlinePstnUsages = reconcile.KeepStrFold(prior.OnlinePstnUsages, read.OnlinePstnUsages)
 }

@@ -450,4 +450,7 @@ func (r *meetingBrandingPolicyResource) reconcileState(cfg, read *meetingBrandin
 
 func (r *meetingBrandingPolicyResource) reconcileRead(prior, read *meetingBrandingPolicyModel) {
 	read.DefaultTheme = reconcile.KeepStrFold(prior.DefaultTheme, read.DefaultTheme)
+	read.MeetingBackgroundImages = reconcile.KeepStrFold(prior.MeetingBackgroundImages, read.MeetingBackgroundImages)
+	read.MeetingBrandingThemes = reconcile.KeepStrFold(prior.MeetingBrandingThemes, read.MeetingBrandingThemes)
+	read.NdiAssuranceSlateImages = reconcile.KeepStrFold(prior.NdiAssuranceSlateImages, read.NdiAssuranceSlateImages)
 }

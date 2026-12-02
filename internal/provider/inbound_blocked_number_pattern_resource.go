@@ -361,4 +361,5 @@ func (r *inboundBlockedNumberPatternResource) reconcileRead(prior, read *inbound
 	read.Description = reconcile.KeepStrFold(prior.Description, read.Description)
 	read.Name = reconcile.KeepStrFold(prior.Name, read.Name)
 	read.Pattern = reconcile.KeepStrFold(prior.Pattern, read.Pattern)
+	read.ResourceAccount = reconcile.KeepStrFold(prior.ResourceAccount, read.ResourceAccount)
 }

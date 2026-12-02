@@ -313,4 +313,5 @@ func (r *audioConferencingPolicyResource) reconcileState(cfg, read *audioConfere
 }
 
 func (r *audioConferencingPolicyResource) reconcileRead(prior, read *audioConferencingPolicyModel) {
+	read.MeetingInvitePhoneNumbers = reconcile.KeepStrFold(prior.MeetingInvitePhoneNumbers, read.MeetingInvitePhoneNumbers)
 }

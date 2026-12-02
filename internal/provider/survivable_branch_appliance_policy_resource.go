@@ -284,4 +284,5 @@ func (r *survivableBranchAppliancePolicyResource) reconcileState(cfg, read *surv
 }
 
 func (r *survivableBranchAppliancePolicyResource) reconcileRead(prior, read *survivableBranchAppliancePolicyModel) {
+	read.BranchApplianceFqdns = reconcile.KeepStrFold(prior.BranchApplianceFqdns, read.BranchApplianceFqdns)
 }
