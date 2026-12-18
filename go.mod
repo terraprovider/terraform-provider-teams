@@ -10,7 +10,7 @@ require (
 	github.com/hashicorp/terraform-plugin-testing v1.16.0
 	github.com/terraprovider/go-msadmin v0.3.2
 	github.com/terraprovider/go-teams v0.5.4
-	github.com/terraprovider/tf-msadmin v0.13.1
+	github.com/terraprovider/tf-msadmin v0.14.2
 )
 
 require (
